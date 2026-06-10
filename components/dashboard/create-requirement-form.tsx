@@ -443,9 +443,9 @@ export function CreateRequirementForm() {
               <p><span className="text-slate-600">Title:</span> <span className="font-medium">{form.title}</span></p>
               <p><span className="text-slate-600">Category:</span> <span className="font-medium">
                 {(() => {
-                  for (let parent of categories) {
+                  for (const parent of categories) {
                     if (parent.id === form.categoryId) return parent.name;
-                    for (let child of (parent.children || [])) {
+                    for (const child of (parent.children || [])) {
                       if (child.id === form.categoryId) return child.name;
                     }
                   }

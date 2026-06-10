@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 import { Loader2 } from "lucide-react";
@@ -31,7 +31,7 @@ export default function CatalogPage() {
   const [me, setMe] = useState<Me>(null);
   const [scope, setScope] = useState<"mine" | "all">("mine");
 
-  const fetchProducts = async (p = 1, scopeParam?: "mine" | "all") => {
+  const fetchProducts = useCallback(async (p = 1, scopeParam?: "mine" | "all") => {
     setLoading(true);
     try {
       const s = scopeParam || scope;
@@ -40,13 +40,13 @@ export default function CatalogPage() {
       setProducts(res.data || []);
       setTotal(res.total || 0);
       setPage(res.page || 1);
-    } catch (err: any) {
-      console.error("Failed to load catalog:", err.message || err);
+    } catch (err: unknown) {
+      console.error("Failed to load catalog:", err instanceof Error ? err.message : err);
       setProducts([]);
     } finally {
       setLoading(false);
     }
-  };
+  }, [scope]);
 
   useEffect(() => {
     // load user role and products
@@ -62,14 +62,14 @@ export default function CatalogPage() {
           setScope("all");
           await fetchProducts(1, "all");
         }
-      } catch (err) {
+      } catch {
         // unauthenticated or error -> show all
         setMe(null);
         setScope("all");
         await fetchProducts(1, "all");
       }
     })();
-  }, []);
+  }, [fetchProducts]);
 
   return (
     <div className="mx-auto max-w-4xl p-6">
@@ -91,7 +91,7 @@ export default function CatalogPage() {
                     {p.name}
                   </Link>
                   <div className="text-sm text-slate-600 mt-1">{p.specs}</div>
-                  <div className="mt-2 text-xs text-slate-500">MOQ: {p.moq} • Lead time: {p.leadTime} days</div>
+                  <div className="mt-2 text-xs text-slate-500">MOQ: {p.moq} - Lead time: {p.leadTime} days</div>
                 </div>
                 <div className="text-right text-sm text-slate-600">
                   <div>{p.supplier.companyName}</div>

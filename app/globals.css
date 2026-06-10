@@ -55,7 +55,7 @@
   --color-brand: var(--brand);
   --color-accent: var(--accent);
 
-  --font-sans: var(--font-sans);
+  --font-sans: "Inter", "Segoe UI", Arial, Helvetica, sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -103,7 +103,10 @@
 /* 🧱 BASE STYLES */
 /* ============================= */
 body {
-  font-family: var(--font-sans, Arial, Helvetica, sans-serif);
+  font-family: "Inter", "Segoe UI", Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(37, 99, 235, 0.08), transparent 28rem),
+    linear-gradient(180deg, #f8fafc 0%, #ffffff 42%, #f8fafc 100%);
 }
 
 /* ============================= */
@@ -111,6 +114,14 @@ body {
 /* ============================= */
 .container {
   @apply max-w-7xl mx-auto px-4;
+}
+
+.interactive-surface {
+  @apply transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-200/70;
+}
+
+.focus-panel {
+  @apply border-slate-200 bg-white/95 shadow-sm backdrop-blur;
 }
 
 .dark {

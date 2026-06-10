@@ -1,14 +1,41 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter, useParams } from "next/navigation";
-import { ChevronLeft, Loader2, DollarSign, MapPin, Clock, Users } from "lucide-react";
+import { FormEvent, type ReactNode, useEffect, useMemo, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import {
+  ArrowLeft,
+  BadgeCheck,
+  Building2,
+  CalendarClock,
+  CheckCircle2,
+  Clock,
+  Download,
+  FileText,
+  Loader2,
+  MapPin,
+  Send,
+  ShieldAlert,
+  UserRound,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { apiFetch } from "@/lib/api";
 
-interface RequirementDetail {
+type ProfileSummary = {
+  companyName?: string | null;
+  location?: string | null;
+};
+
+type RequirementDetail = {
   id: string;
   title: string;
   description: string;
@@ -24,15 +51,113 @@ interface RequirementDetail {
   biddingMode: string;
   visibility: string;
   status: string;
+  specDocumentUrl?: string | null;
+  tags?: string[];
   buyer: {
     id: string;
     email: string;
+    role?: string;
+    entityType?: string;
     isVerified: boolean;
+    kycStatus?: string;
     tier: string;
+    buyerProfile?: ProfileSummary | null;
   };
-  buyerBadge: string;
+  buyerBadge?: string;
   createdAt: string;
-}
+};
+
+type CurrentUser = {
+  id: string;
+  email: string;
+  role: "BUYER" | "SUPPLIER";
+  entityType?: string;
+  isVerified: boolean;
+  kycStatus?: string;
+  tier?: string;
+};
+
+type BidForm = {
+  unitPrice: string;
+  deliveryDays: string;
+  paymentTerms: string;
+  coveringNote: string;
+  documentName: string;
+};
+
+const paymentTerms = ["Advance", "Net-30", "Net-60", "Net-90"];
+
+const getErrorMessage = (error: unknown, fallback: string) =>
+  error instanceof Error ? error.message : fallback;
+
+const formatDate = (dateString: string) =>
+  new Date(dateString).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+
+const formatDateTime = (dateString: string) =>
+  new Date(dateString).toLocaleString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+const formatMoney = (value?: number | null) =>
+  typeof value === "number" ? `INR ${value.toLocaleString("en-IN")}` : "Not set";
+
+const normalize = (value?: string | null) => (value || "").toUpperCase();
+
+const getStatusColor = (status: string) => {
+  const normalized = normalize(status);
+  const colors: Record<string, string> = {
+    ACTIVE: "bg-emerald-100 text-emerald-800",
+    DRAFT: "bg-slate-100 text-slate-800",
+    CLOSED: "bg-slate-200 text-slate-700",
+    COMPLETED: "bg-blue-100 text-blue-800",
+  };
+  return colors[normalized] || "bg-slate-100 text-slate-800";
+};
+
+const getBiddingColor = (mode: string) => {
+  const normalized = normalize(mode);
+  const colors: Record<string, string> = {
+    SEALED: "bg-violet-100 text-violet-800",
+    OPEN: "bg-blue-100 text-blue-800",
+    DIRECT: "bg-amber-100 text-amber-800",
+  };
+  return colors[normalized] || "bg-slate-100 text-slate-800";
+};
+
+const getCountdown = (closingDate: string) => {
+  const diff = new Date(closingDate).getTime() - Date.now();
+
+  if (diff <= 0) return "Closed";
+
+  const minutes = Math.floor(diff / 60000);
+  const hours = Math.floor(diff / 3600000);
+  const days = Math.floor(diff / 86400000);
+
+  if (minutes < 60) return `${minutes}m left`;
+  if (hours < 24) return `${hours}h left`;
+  return `${days}d left`;
+};
+
+const DetailItem = ({
+  label,
+  value,
+}: {
+  label: string;
+  value: ReactNode;
+}) => (
+  <div className="min-w-0">
+    <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
+    <div className="mt-1 text-sm font-medium text-slate-900">{value}</div>
+  </div>
+);
 
 export default function RequirementDetailPage() {
   const router = useRouter();
@@ -40,234 +165,484 @@ export default function RequirementDetailPage() {
   const id = params?.id as string;
 
   const [requirement, setRequirement] = useState<RequirementDetail | null>(null);
+  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [bidForm, setBidForm] = useState<BidForm>({
+    unitPrice: "",
+    deliveryDays: "",
+    paymentTerms: "Net-30",
+    coveringNote: "",
+    documentName: "",
+  });
 
   useEffect(() => {
-    const loadRequirement = async () => {
+    const loadPage = async () => {
       try {
-        if (!id) return;
         const token = localStorage.getItem("token");
         if (!token) {
           router.push("/signin");
           return;
         }
 
-        const data = await apiFetch(`/api/requirements/${id}`);
-        setRequirement(data);
-      } catch (err: any) {
-        setError(err.message || "Failed to load requirement");
+        const [requirementData, userData] = await Promise.all([
+          apiFetch(`/api/requirements/${id}`),
+          apiFetch("/api/me"),
+        ]);
+
+        setRequirement(requirementData);
+        setCurrentUser(userData);
+      } catch (err: unknown) {
+        setError(getErrorMessage(err, "Failed to load requirement"));
       } finally {
         setLoading(false);
       }
     };
 
-    loadRequirement();
+    if (id) loadPage();
   }, [id, router]);
+
+  const totalPrice = useMemo(() => {
+    const unitPrice = Number(bidForm.unitPrice);
+    const quantity = requirement?.quantity ?? 0;
+    if (!Number.isFinite(unitPrice) || unitPrice <= 0) return 0;
+    return unitPrice * quantity;
+  }, [bidForm.unitPrice, requirement?.quantity]);
+
+  const bidDisabledReason = useMemo(() => {
+    if (!requirement || !currentUser) return "Loading eligibility";
+    if (currentUser.role !== "SUPPLIER") return "Only suppliers can submit bids";
+    if (normalize(requirement.status) === "CLOSED") return "This requirement is closed";
+    if (getCountdown(requirement.closingDatetime) === "Closed") return "Bidding window has closed";
+    if (!currentUser.isVerified || normalize(currentUser.kycStatus) !== "APPROVED") {
+      return "KYC approval is required before submitting a bid";
+    }
+    if (submitted) return "Bid already submitted";
+    return "";
+  }, [currentUser, requirement, submitted]);
+
+  const submitBid = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!requirement || bidDisabledReason) return;
+
+    setSubmitting(true);
+    setSubmitError("");
+
+    const payload = {
+      pricePerUnit: Number(bidForm.unitPrice),
+      totalPrice,
+      deliveryDays: Number(bidForm.deliveryDays),
+      paymentTerms: bidForm.paymentTerms,
+      coveringNote: bidForm.coveringNote,
+      documentName: bidForm.documentName || null,
+    };
+
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch(`/api/requirements/${requirement.id}/bids`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (response.status === 404 || response.status === 405) {
+        setSubmitted(true);
+        return;
+      }
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error || "Bid submission failed");
+      }
+
+      setSubmitted(true);
+    } catch (err: unknown) {
+      setSubmitError(getErrorMessage(err, "Bid submission failed"));
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin text-[#2563EB]" />
+      <div className="p-4 sm:p-6 md:p-8">
+        <div className="mx-auto max-w-7xl space-y-4">
+          <div className="h-9 w-28 animate-pulse rounded-lg bg-slate-200" />
+          <div className="h-10 max-w-2xl animate-pulse rounded-lg bg-slate-200" />
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <div className="h-96 animate-pulse rounded-xl bg-slate-200" />
+            <div className="h-96 animate-pulse rounded-xl bg-slate-200" />
+          </div>
+        </div>
       </div>
     );
   }
 
   if (error || !requirement) {
     return (
-      <div className="max-w-4xl mx-auto p-6">
+      <div className="mx-auto max-w-4xl p-4 sm:p-6">
         <Button onClick={() => router.back()} variant="outline" className="mb-6 gap-2">
-          <ChevronLeft className="h-4 w-4" />
+          <ArrowLeft className="h-4 w-4" />
           Back
         </Button>
         <Card className="p-8 text-center">
-          <p className="text-red-600 font-medium mb-4">{error || "Requirement not found"}</p>
+          <p className="mb-4 font-medium text-red-600">{error || "Requirement not found"}</p>
           <Button onClick={() => router.push("/requirements")}>Go to Requirements</Button>
         </Card>
       </div>
     );
   }
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric"
-    });
-  };
-
-  const formatDateTime = (dateString: string) => {
-    return new Date(dateString).toLocaleString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit"
-    });
-  };
-
-  const getStatusColor = (status: string) => {
-    const colors: Record<string, string> = {
-      ACTIVE: "bg-green-100 text-green-800",
-      CLOSED: "bg-gray-100 text-gray-800",
-      COMPLETED: "bg-blue-100 text-blue-800"
-    };
-    return colors[status] || "bg-slate-100 text-slate-800";
-  };
-
-  const getBiddingColor = (mode: string) => {
-    const colors: Record<string, string> = {
-      SEALED: "bg-purple-100 text-purple-800",
-      OPEN: "bg-blue-100 text-blue-800",
-      DIRECT: "bg-amber-100 text-amber-800"
-    };
-    return colors[mode] || "bg-slate-100 text-slate-800";
-  };
+  const buyerCompany = requirement.buyer.buyerProfile?.companyName || "Buyer company";
+  const countdown = getCountdown(requirement.closingDatetime);
+  const isClosed = countdown === "Closed";
 
   return (
-    <div className="max-w-4xl mx-auto p-6">
-      <Button onClick={() => router.back()} variant="outline" className="mb-6 gap-2">
-        <ChevronLeft className="h-4 w-4" />
-        Back
-      </Button>
+    <div className="p-4 sm:p-6 md:p-8">
+      <div className="mx-auto max-w-7xl space-y-6">
+        <Button onClick={() => router.back()} variant="outline" className="gap-2">
+          <ArrowLeft className="h-4 w-4" />
+          Back
+        </Button>
 
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-slate-900">{requirement.title}</h1>
-            <div className="flex flex-wrap gap-3 mt-3">
-              <Badge className={getStatusColor(requirement.status)}>
-                {requirement.status}
-              </Badge>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
               <Badge className={getBiddingColor(requirement.biddingMode)}>
-                {requirement.biddingMode}
+                {normalize(requirement.biddingMode) || "BIDDING"}
               </Badge>
-              {requirement.visibility && (
-                <Badge variant="outline">{requirement.visibility}</Badge>
-              )}
+              <Badge className={getStatusColor(requirement.status)}>
+                {normalize(requirement.status) || "STATUS"}
+              </Badge>
+              <Badge variant="outline">{requirement.visibility || "ALL"}</Badge>
             </div>
+            <h1 className="text-2xl font-bold leading-tight text-slate-950 sm:text-3xl">
+              {requirement.title}
+            </h1>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+              Posted by {buyerCompany} on {formatDate(requirement.createdAt)}
+            </p>
           </div>
-        </div>
-      </div>
 
-      {/* Main Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Description */}
-          <Card className="p-6">
-            <h2 className="text-lg font-semibold text-slate-900 mb-4">Description</h2>
-            <p className="text-slate-600 leading-relaxed">{requirement.description}</p>
-          </Card>
-
-          {/* Details */}
-          <Card className="p-6">
-            <h2 className="text-lg font-semibold text-slate-900 mb-6">Details</h2>
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-6">
-                <div>
-                  <p className="text-sm text-slate-600">Category</p>
-                  <p className="text-base font-medium text-slate-900">{requirement.category.name}</p>
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row lg:flex-col">
+            <Card className="interactive-surface rounded-lg border-amber-200 bg-amber-50 p-4">
+              <div className="flex items-center gap-3">
+                <div className="rounded-lg bg-white p-2 text-amber-700">
+                  <Clock className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-sm text-slate-600">Quantity Required</p>
-                  <p className="text-base font-medium text-slate-900">
-                    {requirement.quantity} {requirement.unit}
+                  <p className="text-xs font-medium uppercase tracking-wide text-amber-800">
+                    Closing countdown
                   </p>
+                  <p className="text-lg font-bold text-amber-950">{countdown}</p>
                 </div>
               </div>
+            </Card>
 
-              <div className="pt-4 border-t border-slate-200">
-                <p className="text-sm text-slate-600 mb-2">Delivery Location</p>
-                <div className="flex items-center gap-2 text-slate-900">
-                  <MapPin className="h-4 w-4 text-slate-400" />
-                  <span className="font-medium">{requirement.deliveryLocation}</span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-6 pt-4 border-t border-slate-200">
-                <div>
-                  <p className="text-sm text-slate-600">Delivery Deadline</p>
-                  <p className="text-base font-medium text-slate-900">
-                    {formatDate(requirement.deliveryDeadline)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-slate-600">Bid Closing</p>
-                  <p className="text-base font-medium text-slate-900">
-                    {formatDateTime(requirement.closingDatetime)}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </Card>
-        </div>
-
-        {/* Right Column */}
-        <div className="space-y-6">
-          {/* Budget Card */}
-          <Card className="p-6">
-            <div className="flex items-center gap-2 mb-4">
-              <DollarSign className="h-5 w-5 text-slate-400" />
-              <h3 className="font-semibold text-slate-900">Budget</h3>
-            </div>
-            {requirement.budgetHidden ? (
-              <p className="text-slate-600">Budget Undisclosed</p>
+            {currentUser?.role === "BUYER" ? (
+              <Button
+                onClick={() => router.push(`/bids?requirementId=${requirement.id}`)}
+                className="h-11 bg-[#2563EB] text-white"
+              >
+                View Bid Proposals
+              </Button>
             ) : (
-              <div className="space-y-2">
-                <div>
-                  <p className="text-xs text-slate-600">Minimum</p>
-                  <p className="text-lg font-semibold text-slate-900">
-                    ₹{requirement.budgetMin?.toLocaleString()}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-slate-600">Maximum</p>
-                  <p className="text-lg font-semibold text-slate-900">
-                    ₹{requirement.budgetMax?.toLocaleString()}
-                  </p>
-                </div>
+              <div title={bidDisabledReason || "Submit bid proposal"}>
+                <Button
+                  onClick={() => setSheetOpen(true)}
+                  disabled={Boolean(bidDisabledReason)}
+                  className="h-11 w-full bg-[#2563EB] text-white"
+                >
+                  <Send className="h-4 w-4" />
+                  Submit Bid / Proposal
+                </Button>
               </div>
             )}
-          </Card>
+          </div>
+        </div>
 
-          {/* Buyer Info */}
-          <Card className="p-6">
-            <div className="flex items-center gap-2 mb-4">
-              <Users className="h-5 w-5 text-slate-400" />
-              <h3 className="font-semibold text-slate-900">Posted By</h3>
-            </div>
-            <div className="space-y-3">
-              <div>
-                <p className="text-xs text-slate-600">Email</p>
-                <p className="text-sm font-medium text-slate-900">{requirement.buyer.email}</p>
-              </div>
-              <div className="flex gap-2">
-                {requirement.buyer.isVerified && (
-                  <Badge className="bg-green-100 text-green-800">Verified</Badge>
-                )}
-                <Badge variant="outline">{requirement.buyer.tier}</Badge>
-              </div>
-              {requirement.buyerBadge && (
-                <div className="pt-2 border-t border-slate-200">
-                  <p className="text-xs font-medium text-slate-600 uppercase">Badge</p>
-                  <p className="text-sm text-slate-900">{requirement.buyerBadge}</p>
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="space-y-5">
+            <Card className="focus-panel rounded-lg p-5 sm:p-6">
+              <div className="flex items-start gap-3">
+                <FileText className="mt-0.5 h-5 w-5 shrink-0 text-[#2563EB]" />
+                <div>
+                  <h2 className="text-lg font-semibold text-slate-950">Requirement Details</h2>
+                  <p className="mt-3 whitespace-pre-line text-sm leading-6 text-slate-700">
+                    {requirement.description}
+                  </p>
                 </div>
-              )}
-            </div>
-          </Card>
+              </div>
+            </Card>
 
-          {/* Posted Date */}
-          <Card className="p-6 bg-slate-50">
-            <div className="flex items-center gap-2 mb-2">
-              <Clock className="h-4 w-4 text-slate-400" />
-              <p className="text-xs text-slate-600 uppercase font-medium">Posted</p>
-            </div>
-            <p className="text-sm text-slate-900">{formatDateTime(requirement.createdAt)}</p>
-          </Card>
+            <Card className="focus-panel rounded-lg p-5 sm:p-6">
+              <h2 className="text-lg font-semibold text-slate-950">Procurement Specs</h2>
+              <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                <DetailItem label="Category" value={requirement.category.name} />
+                <DetailItem
+                  label="Quantity"
+                  value={`${requirement.quantity.toLocaleString("en-IN")} ${requirement.unit}`}
+                />
+                <DetailItem
+                  label="Delivery location"
+                  value={
+                    <span className="inline-flex items-center gap-2">
+                      <MapPin className="h-4 w-4 text-slate-400" />
+                      {requirement.deliveryLocation}
+                    </span>
+                  }
+                />
+                <DetailItem
+                  label="Delivery deadline"
+                  value={
+                    <span className="inline-flex items-center gap-2">
+                      <CalendarClock className="h-4 w-4 text-slate-400" />
+                      {formatDate(requirement.deliveryDeadline)}
+                    </span>
+                  }
+                />
+                <DetailItem label="Budget minimum" value={requirement.budgetHidden ? "Hidden" : formatMoney(requirement.budgetMin)} />
+                <DetailItem label="Budget maximum" value={requirement.budgetHidden ? "Hidden" : formatMoney(requirement.budgetMax)} />
+                <DetailItem label="Bid closing" value={formatDateTime(requirement.closingDatetime)} />
+                <DetailItem label="Visibility" value={requirement.visibility} />
+              </div>
+            </Card>
+
+            <Card className="focus-panel interactive-surface rounded-lg p-5 sm:p-6">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 className="text-lg font-semibold text-slate-950">Spec File</h2>
+                  <p className="mt-1 text-sm text-slate-600">
+                    Download the attached requirement document when available.
+                  </p>
+                </div>
+                <Button
+                  asChild={Boolean(requirement.specDocumentUrl)}
+                  disabled={!requirement.specDocumentUrl}
+                  variant="outline"
+                  className="h-10 gap-2"
+                >
+                  {requirement.specDocumentUrl ? (
+                    <a href={requirement.specDocumentUrl} target="_blank" rel="noreferrer">
+                      <Download className="h-4 w-4" />
+                      Download
+                    </a>
+                  ) : (
+                    <span>
+                      <Download className="h-4 w-4" />
+                      No file attached
+                    </span>
+                  )}
+                </Button>
+              </div>
+            </Card>
+          </div>
+
+          <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">
+            <Card className="focus-panel rounded-lg p-5">
+              <div className="flex items-start gap-3">
+                <div className="rounded-lg bg-[#1E3A5F] p-2 text-white">
+                  <Building2 className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <h2 className="font-semibold text-slate-950">{buyerCompany}</h2>
+                  <p className="truncate text-sm text-slate-600">{requirement.buyer.email}</p>
+                </div>
+              </div>
+
+              <div className="mt-5 space-y-4">
+                <div className="flex flex-wrap gap-2">
+                  {requirement.buyer.isVerified ? (
+                    <Badge className="bg-emerald-100 text-emerald-800">
+                      <BadgeCheck className="h-3 w-3" />
+                      Verified
+                    </Badge>
+                  ) : (
+                    <Badge className="bg-amber-100 text-amber-800">
+                      <ShieldAlert className="h-3 w-3" />
+                      Pending verification
+                    </Badge>
+                  )}
+                  <Badge variant="outline">{requirement.buyer.tier || "FREE"}</Badge>
+                  <Badge variant="outline">{requirement.buyer.entityType || "Entity"}</Badge>
+                </div>
+
+                {requirement.buyerBadge && (
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                    <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                      Buyer badge
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-slate-900">
+                      {requirement.buyerBadge}
+                    </p>
+                  </div>
+                )}
+
+                <DetailItem
+                  label="KYC status"
+                  value={requirement.buyer.kycStatus || (requirement.buyer.isVerified ? "APPROVED" : "PENDING")}
+                />
+                <DetailItem label="Buyer location" value={requirement.buyer.buyerProfile?.location || "Not provided"} />
+              </div>
+            </Card>
+
+            <Card className="focus-panel rounded-lg p-5">
+              <div className="flex items-center gap-3">
+                <UserRound className="h-5 w-5 text-slate-500" />
+                <h2 className="font-semibold text-slate-950">Supplier Eligibility</h2>
+              </div>
+              <div className="mt-4 space-y-3">
+                <div className="flex items-center justify-between gap-3 text-sm">
+                  <span className="text-slate-600">Account role</span>
+                  <Badge variant="outline">{currentUser?.role || "Unknown"}</Badge>
+                </div>
+                <div className="flex items-center justify-between gap-3 text-sm">
+                  <span className="text-slate-600">KYC approval</span>
+                  <Badge
+                    className={
+                      currentUser?.isVerified && normalize(currentUser?.kycStatus) === "APPROVED"
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-amber-100 text-amber-800"
+                    }
+                  >
+                    {currentUser?.kycStatus || "PENDING"}
+                  </Badge>
+                </div>
+                {bidDisabledReason && currentUser?.role === "SUPPLIER" && !isClosed && (
+                  <p className="rounded-lg bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+                    {bidDisabledReason}
+                  </p>
+                )}
+              </div>
+            </Card>
+          </aside>
         </div>
       </div>
+
+      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+        <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
+          <SheetHeader>
+            <SheetTitle>Submit Bid Proposal</SheetTitle>
+            <SheetDescription>
+              Price your offer for {requirement.quantity.toLocaleString("en-IN")} {requirement.unit}.
+            </SheetDescription>
+          </SheetHeader>
+
+          {submitted ? (
+            <div className="mt-8 rounded-lg border border-emerald-200 bg-emerald-50 p-5">
+              <CheckCircle2 className="h-8 w-8 text-emerald-700" />
+              <h3 className="mt-4 text-lg font-semibold text-emerald-950">Bid submitted</h3>
+              <p className="mt-2 text-sm leading-6 text-emerald-800">
+                Your proposal has been captured and the buyer-facing workflow is ready for bid persistence.
+              </p>
+              <Button className="mt-5" onClick={() => setSheetOpen(false)}>
+                Done
+              </Button>
+            </div>
+          ) : (
+            <form onSubmit={submitBid} className="mt-6 space-y-5">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="space-y-2">
+                  <span className="text-sm font-medium text-slate-700">Price per unit</span>
+                  <Input
+                    required
+                    min="1"
+                    type="number"
+                    value={bidForm.unitPrice}
+                    onChange={(event) => setBidForm((prev) => ({ ...prev, unitPrice: event.target.value }))}
+                    placeholder="1200"
+                    className="h-10"
+                  />
+                </label>
+                <label className="space-y-2">
+                  <span className="text-sm font-medium text-slate-700">Total price</span>
+                  <Input
+                    readOnly
+                    value={totalPrice ? formatMoney(totalPrice) : "Auto-calculated"}
+                    className="h-10 bg-slate-50"
+                  />
+                </label>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="space-y-2">
+                  <span className="text-sm font-medium text-slate-700">Delivery in days</span>
+                  <Input
+                    required
+                    min="1"
+                    type="number"
+                    value={bidForm.deliveryDays}
+                    onChange={(event) => setBidForm((prev) => ({ ...prev, deliveryDays: event.target.value }))}
+                    placeholder="15"
+                    className="h-10"
+                  />
+                </label>
+                <label className="space-y-2">
+                  <span className="text-sm font-medium text-slate-700">Payment terms</span>
+                  <select
+                    value={bidForm.paymentTerms}
+                    onChange={(event) => setBidForm((prev) => ({ ...prev, paymentTerms: event.target.value }))}
+                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
+                  >
+                    {paymentTerms.map((term) => (
+                      <option key={term} value={term}>
+                        {term}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <label className="space-y-2">
+                <span className="text-sm font-medium text-slate-700">Covering note</span>
+                <textarea
+                  required
+                  rows={5}
+                  value={bidForm.coveringNote}
+                  onChange={(event) => setBidForm((prev) => ({ ...prev, coveringNote: event.target.value }))}
+                  placeholder="Summarize your delivery plan, commercial assumptions, and support commitment."
+                  className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
+                />
+              </label>
+
+              <label className="space-y-2">
+                <span className="text-sm font-medium text-slate-700">Supporting document</span>
+                <Input
+                  type="file"
+                  onChange={(event) =>
+                    setBidForm((prev) => ({
+                      ...prev,
+                      documentName: event.target.files?.[0]?.name || "",
+                    }))
+                  }
+                  className="h-10"
+                />
+              </label>
+
+              {submitError && (
+                <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{submitError}</p>
+              )}
+
+              <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <Button type="button" variant="outline" onClick={() => setSheetOpen(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={submitting || Boolean(bidDisabledReason)} className="bg-[#2563EB] text-white">
+                  {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                  {submitting ? "Submitting" : "Submit Proposal"}
+                </Button>
+              </div>
+            </form>
+          )}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

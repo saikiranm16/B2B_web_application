@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { MapPin, DollarSign, Clock, Plus } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -33,6 +33,16 @@ type CategoryNode = {
   children?: CategoryNode[];
 };
 
+type Filters = {
+  categoryId: string;
+  location: string;
+  biddingMode: string;
+  budgetMin: string;
+  budgetMax: string;
+  verifiedOnly: boolean;
+  closingBefore: string;
+};
+
 const BIDDING_MODE_COLORS: Record<string, string> = {
   SEALED: "bg-purple-100 text-purple-800",
   OPEN: "bg-blue-100 text-blue-800",
@@ -47,7 +57,7 @@ export function RequirementsListing() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
 
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useState<Filters>({
     categoryId: "",
     location: "",
     biddingMode: "",
@@ -57,27 +67,10 @@ export function RequirementsListing() {
     closingBefore: ""
   });
 
-  useEffect(() => {
-    const loadData = async () => {
-      try {
-        const user = await apiFetch("/api/me");
-        setRole(user.role);
-
-        const data = await apiFetch("/api/categories");
-        setCategories(data);
-      } catch (err) {
-        console.error("Failed to load categories:", err);
-      }
-    };
-
-    loadData();
-    loadRequirements();
-  }, []);
-
-  const loadRequirements = async (reset = false) => {
+  const loadRequirements = useCallback(async (reset = false, targetPage?: number) => {
     try {
       setLoading(true);
-      const currentPage = reset ? 1 : page;
+      const currentPage = reset ? 1 : targetPage ?? page;
 
       const params = new URLSearchParams();
       params.append("page", currentPage.toString());
@@ -101,9 +94,30 @@ export function RequirementsListing() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters, page]);
 
-  const handleFilterChange = (key: string, value: any) => {
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const user = await apiFetch("/api/me");
+        setRole(user.role);
+
+        const data = await apiFetch("/api/categories");
+        setCategories(data);
+      } catch (err) {
+        console.error("Failed to load categories:", err);
+      }
+    };
+
+    loadData();
+    const timer = window.setTimeout(() => {
+      loadRequirements();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, [loadRequirements]);
+
+  const handleFilterChange = (key: keyof Filters, value: string | boolean) => {
     setFilters((prev) => ({
       ...prev,
       [key]: value
@@ -115,8 +129,9 @@ export function RequirementsListing() {
   };
 
   const handleLoadMore = () => {
-    setPage((prev) => prev + 1);
-    loadRequirements();
+    const nextPage = page + 1;
+    setPage(nextPage);
+    loadRequirements(false, nextPage);
   };
 
   const getClosingCountdown = (closingDate: string) => {
@@ -286,7 +301,7 @@ export function RequirementsListing() {
                         {!req.budgetHidden && (
                           <div className="flex items-center gap-2">
                             <DollarSign className="h-4 w-4" />
-                            ₹{req.budgetMin?.toLocaleString()} - ₹{req.budgetMax?.toLocaleString()}
+                            INR {req.budgetMin?.toLocaleString("en-IN")} - INR {req.budgetMax?.toLocaleString("en-IN")}
                           </div>
                         )}
                         {req.budgetHidden && (
@@ -299,7 +314,7 @@ export function RequirementsListing() {
                           <Badge className={BIDDING_MODE_COLORS[req.biddingMode] || ""}>{req.biddingMode}</Badge>
                           {req.buyer.isVerified && (
                             <Badge variant="secondary" className="text-xs">
-                              ✓ Verified
+                              Verified
                             </Badge>
                           )}
                         </div>
