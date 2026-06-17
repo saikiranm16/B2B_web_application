@@ -51,7 +51,7 @@ export function TopBar() {
 
   return (
     <>
-      <div className="hidden md:flex items-center justify-between h-16 border-b border-slate-200 bg-white px-6">
+      <div className="hidden md:flex items-center justify-between h-16 border-b border-slate-200 bg-white px-6 shadow-sm shadow-slate-200/60">
         <div />
         <div className="flex items-center gap-4">
           <div className="text-right">
@@ -72,13 +72,13 @@ export function TopBar() {
         </div>
       </div>
 
-      <div className="md:hidden flex items-center justify-between h-16 border-b border-slate-200 bg-white px-4">
+      <div className="md:hidden flex items-center justify-between h-16 border-b border-slate-200 bg-white px-4 shadow-sm shadow-slate-200/60">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-[#1E3A5F] flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-[#0F172A] flex items-center justify-center shrink-0">
             <span className="text-white font-bold text-sm">P</span>
           </div>
           <div className="min-w-0">
-            <p className="text-base font-semibold text-[#1E3A5F] truncate">ProcureLink</p>
+            <p className="text-base font-semibold text-[#0F172A] truncate">ProcureLink</p>
             <p className="text-[11px] text-slate-500 truncate">{user?.email || "User"}</p>
           </div>
         </div>
@@ -96,7 +96,7 @@ export function TopBar() {
           <SheetContent side="right" className="w-[290px] sm:w-[320px]">
             <div className="mb-6">
               <p className="text-xs uppercase tracking-[0.25em] text-slate-500">Navigation</p>
-              <h2 className="mt-2 text-2xl font-bold text-[#1E3A5F]">ProcureLink</h2>
+              <h2 className="mt-2 text-2xl font-bold text-[#0F172A]">ProcureLink</h2>
             </div>
 
             <div className="mb-6 rounded-2xl bg-slate-50 border border-slate-200 p-4">

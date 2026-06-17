@@ -17,17 +17,14 @@ const RESEND_SECONDS = 60;
 
 export default function VerifyOtpPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
-
-  useEffect(() => {
-    try {
-      const sp = new URLSearchParams(window.location.search);
-      setEmail(sp.get("email") || "");
-    } catch (e) {
-      // ignore on server
+  const [email] = useState(() => {
+    if (typeof window === "undefined") {
+      return "";
     }
-  }, []);
+
+    return new URLSearchParams(window.location.search).get("email") || "";
+  });
+  const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
 
   const [digits, setDigits] = useState<string[]>(Array.from({ length: OTP_LENGTH }, () => ""));
   const [loading, setLoading] = useState(false);
@@ -38,14 +35,12 @@ export default function VerifyOtpPage() {
 
   const otp = digits.join("");
   const isOtpComplete = digits.every((digit) => digit.length === 1);
+  const displayedError = error || (!email ? "Missing email. Please register again." : "");
 
   useEffect(() => {
-    if (!email) {
-      setError("Missing email. Please register again.");
-      return;
+    if (email) {
+      inputRefs.current[0]?.focus();
     }
-
-    inputRefs.current[0]?.focus();
   }, [email]);
 
   useEffect(() => {
@@ -142,8 +137,8 @@ export default function VerifyOtpPage() {
       window.setTimeout(() => {
         router.push("/dashboard");
       }, 900);
-    } catch (err: any) {
-      const message = String(err?.message || "Something went wrong");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Something went wrong";
 
       if (message.toLowerCase().includes("expired")) {
         setError("This OTP has expired. Please request a new code.");
@@ -172,17 +167,17 @@ export default function VerifyOtpPage() {
       setCountdown(RESEND_SECONDS);
       inputRefs.current[0]?.focus();
       setSuccess("A new OTP has been sent to your email.");
-    } catch (err: any) {
-      setError(err.message || "Failed to resend OTP.");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to resend OTP.");
     } finally {
       setResendLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-slate-50 to-slate-100 px-4 py-8 flex items-center justify-center">
-      <Card className="w-full max-w-md border-0 shadow-xl overflow-hidden">
-        <div className="bg-linear-to-r from-[#1E3A5F] to-[#2563EB] px-8 py-6 text-white text-center">
+    <div className="min-h-screen bg-[#F1F5F9] px-4 py-8 flex items-center justify-center">
+      <Card className="w-full max-w-md border-slate-200 shadow-xl shadow-slate-200/70 overflow-hidden">
+        <div className="bg-[#0F172A] px-8 py-6 text-white text-center">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-white/15">
             <Shield className="h-7 w-7" />
           </div>
@@ -225,7 +220,7 @@ export default function VerifyOtpPage() {
                 <Clock className="h-4 w-4 text-[#2563EB]" />
                 <span>Resend available in</span>
               </div>
-              <span className="text-sm font-semibold" style={{ color: "#1E3A5F" }}>
+              <span className="text-sm font-semibold" style={{ color: "#0F172A" }}>
                 {countdown > 0 ? formatTime(countdown) : "0:00"}
               </span>
             </div>
@@ -236,9 +231,9 @@ export default function VerifyOtpPage() {
               </div>
             ) : null}
 
-            {error ? (
+            {displayedError ? (
               <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                {error}
+                {displayedError}
               </div>
             ) : null}
 
@@ -258,7 +253,7 @@ export default function VerifyOtpPage() {
                 <div className="w-full border-t border-slate-200" />
               </div>
               <div className="relative flex justify-center text-xs">
-                <span className="bg-white px-2 text-slate-500">Didn’t receive the code?</span>
+                <span className="bg-white px-2 text-slate-500">Did not receive the code?</span>
               </div>
             </div>
 

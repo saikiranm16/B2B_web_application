@@ -97,10 +97,13 @@ export function Sidebar() {
 
   return (
     <>
-      <aside className="hidden md:flex flex-col w-64 border-r border-slate-200 bg-white px-4 py-6">
+      <aside className="hidden md:flex flex-col w-64 border-r border-slate-200 bg-white px-4 py-6 shadow-sm shadow-slate-200/60">
         <div className="mb-8">
-          <Link href="/dashboard">
-            <h1 className="text-2xl font-bold text-[#2563EB]">ProcureLink</h1>
+          <Link href="/dashboard" className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0F172A] text-sm font-bold text-white">
+              P
+            </div>
+            <h1 className="text-xl font-bold text-[#0F172A]">ProcureLink</h1>
           </Link>
         </div>
         <NavContent />

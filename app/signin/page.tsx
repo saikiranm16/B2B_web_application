@@ -3,210 +3,172 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Eye, EyeOff, Mail, Lock } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
-
 import { apiFetch } from "@/lib/api";
 
 export default function SigninPage() {
   const router = useRouter();
-
-  const [form, setForm] = useState({
-    email: "",
-    password: "",
-  });
-
+  const [form, setForm] = useState({ email: "", password: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleChange = (e: any) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setForm({ ...form, [event.target.name]: event.target.value });
     if (error) setError("");
   };
 
-  const handleSubmit = async (e: any) => {
-    e.preventDefault();
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     setError("");
 
-    if (!form.email) return setError("Email is required");
-    if (!form.password) return setError("Password is required");
+    if (!form.email.trim()) return setError("Enter your email address.");
+    if (!form.password) return setError("Enter your password.");
 
     try {
       setLoading(true);
-
       const res = await apiFetch("/api/auth/login", {
         method: "POST",
         body: JSON.stringify({
-          email: form.email,
+          email: form.email.trim(),
           password: form.password,
         }),
       });
 
       localStorage.setItem("token", res.token);
       router.push("/dashboard");
-
-    } catch (err: any) {
-      setError(err.message || "Sign in failed. Please check your credentials.");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Sign in failed.";
+      if (message.toLowerCase().includes("not verified")) {
+        setError("This account is not verified yet. Register again or use the OTP screen after signup.");
+      } else {
+        setError("Email or password is incorrect.");
+      }
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex flex-col items-center justify-center p-4">
-      {/* Header */}
-      <div className="mb-8 text-center">
-        <div className="flex items-center justify-center gap-2 mb-4">
-          <div className="w-10 h-10 rounded-lg bg-[#1E3A5F] flex items-center justify-center">
-            <span className="text-white font-bold text-lg">P</span>
-          </div>
-          <h2 className="text-2xl font-bold" style={{ color: "#1E3A5F" }}>
-            ProcureLink
-          </h2>
-        </div>
-        <p className="text-slate-600 text-sm">Welcome back to procurement</p>
-      </div>
-
-      {/* Main Card */}
-      <Card className="w-full max-w-md shadow-lg border-0">
-        <div className="p-8 space-y-6">
-          {/* Title & Subtitle */}
-          <div className="space-y-2">
-            <h1 className="text-3xl font-bold" style={{ color: "#1E3A5F" }}>
-              Sign In
+    <main className="min-h-screen bg-slate-50 text-slate-950">
+      <div className="mx-auto grid min-h-screen max-w-6xl items-center gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_440px] lg:px-8">
+        <section className="hidden lg:block">
+          <Link href="/" className="mb-10 flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-950 text-sm font-bold text-white">
+              P
+            </span>
+            <span className="text-xl font-bold">ProcureLink</span>
+          </Link>
+          <div className="max-w-xl">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700">
+              <ShieldCheck className="h-4 w-4" />
+              Verified marketplace access
+            </div>
+            <h1 className="text-4xl font-bold text-slate-950">
+              Continue to your procurement dashboard.
             </h1>
-            <p className="text-slate-500 text-sm">
-              Access your procurement dashboard
+            <p className="mt-4 text-base leading-7 text-slate-600">
+              Manage requirements, catalogs, bids, messages, and profile setup from one focused workspace.
             </p>
           </div>
+        </section>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Email */}
-            <div className="space-y-2">
-              <Label htmlFor="email" className="text-sm font-semibold text-slate-700">
-                Email Address
-              </Label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-3 h-5 w-5 text-slate-400" />
-                <Input
-                  id="email"
-                  name="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={form.email}
-                  onChange={handleChange}
-                  className="pl-10 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent transition-all text-sm"
-                  required
-                />
-              </div>
+        <section>
+          <div className="mb-6 flex items-center justify-center gap-3 lg:hidden">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-950 text-sm font-bold text-white">
+              P
+            </span>
+            <span className="text-xl font-bold">ProcureLink</span>
+          </div>
+
+          <Card className="border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/80 sm:p-8">
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold text-slate-950">Sign in</h2>
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                Use your verified account email and password.
+              </p>
             </div>
 
-            {/* Password */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-sm font-semibold text-slate-700">
+                  Email address
+                </Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+                  <Input
+                    id="email"
+                    name="email"
+                    type="email"
+                    placeholder="you@company.com"
+                    value={form.email}
+                    onChange={handleChange}
+                    className="h-11 pl-10"
+                    autoComplete="email"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
                 <Label htmlFor="password" className="text-sm font-semibold text-slate-700">
                   Password
                 </Label>
-                <Link href="/forgot-password" className="text-xs text-[#2563EB] hover:underline">
-                  Forgot?
-                </Link>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+                  <Input
+                    id="password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter your password"
+                    value={form.password}
+                    onChange={handleChange}
+                    className="h-11 pl-10 pr-11"
+                    autoComplete="current-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((current) => !current)}
+                    className="absolute right-3 top-1/2 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
               </div>
-              <div className="relative">
-                <Lock className="absolute left-3 top-3 h-5 w-5 text-slate-400" />
-                <Input
-                  id="password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Enter your password"
-                  value={form.password}
-                  onChange={handleChange}
-                  className="pl-10 pr-10 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent transition-all text-sm"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-3 text-slate-400 hover:text-slate-600"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-5 w-5" />
-                  ) : (
-                    <Eye className="h-5 w-5" />
-                  )}
-                </button>
+
+              {error ? (
+                <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                  {error}
+                </div>
+              ) : null}
+
+              <Button type="submit" disabled={loading} className="h-11 w-full text-white">
+                {loading ? "Signing in..." : "Sign in"}
+                {!loading ? <ArrowRight className="h-4 w-4" /> : null}
+              </Button>
+            </form>
+
+            <div className="mt-6 border-t border-slate-200 pt-6">
+              <p className="text-center text-sm text-slate-600">New to ProcureLink?</p>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <Button asChild variant="outline" className="h-10">
+                  <Link href="/signup?role=BUYER">Join as buyer</Link>
+                </Button>
+                <Button asChild variant="outline" className="h-10">
+                  <Link href="/signup?role=SUPPLIER">Join as supplier</Link>
+                </Button>
               </div>
             </div>
-
-            {/* Error Message */}
-            {error && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
-                <p className="text-red-700 text-sm">{error}</p>
-              </div>
-            )}
-
-            {/* Submit Button */}
-            <Button
-              type="submit"
-              disabled={loading}
-              className="w-full py-2.5 font-semibold rounded-lg transition-all duration-200 text-white"
-              style={{
-                backgroundColor: loading ? "#94a3b8" : "#2563EB",
-              }}
-              onMouseEnter={(e) => !loading && (e.currentTarget.style.backgroundColor = "#1d4ed8")}
-              onMouseLeave={(e) => !loading && (e.currentTarget.style.backgroundColor = "#2563EB")}
-            >
-              {loading ? (
-                <span className="flex items-center justify-center gap-2">
-                  <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  Signing in...
-                </span>
-              ) : (
-                "Sign In"
-              )}
-            </Button>
-          </form>
-
-          {/* Divider */}
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200"></div>
-            </div>
-            <div className="relative flex justify-center text-xs">
-              <span className="px-2 bg-white text-slate-500">Don't have an account?</span>
-            </div>
-          </div>
-
-          {/* Sign Up Link */}
-          <Link href="/signup">
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full py-2.5 font-semibold rounded-lg border-2 border-slate-200 hover:bg-slate-50 transition-all"
-            >
-              Create Account
-            </Button>
-          </Link>
-        </div>
-      </Card>
-
-      {/* Footer */}
-      <div className="mt-8 text-center text-xs text-slate-600">
-        <p>
-          By signing in, you agree to our{" "}
-          <Link href="/terms" className="text-[#2563EB] hover:underline">
-            Terms of Service
-          </Link>
-          {" "}and{" "}
-          <Link href="/privacy" className="text-[#2563EB] hover:underline">
-            Privacy Policy
-          </Link>
-        </p>
+          </Card>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }
