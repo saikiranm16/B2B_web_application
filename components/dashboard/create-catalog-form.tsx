@@ -75,16 +75,18 @@ export function CreateCatalogForm() {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#2563EB]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#2454d6]" />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-2xl p-6">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-slate-900">Add Catalog Item</h1>
-        <p className="mt-1 text-sm text-slate-600">Publish a product for buyers to discover.</p>
+    <div className="enterprise-page">
+      <div className="mx-auto max-w-3xl space-y-6">
+      <div className="rounded-lg border border-slate-200 bg-white/95 p-5 shadow-sm shadow-slate-300/40">
+        <p className="page-kicker">Supplier catalog</p>
+        <h1 className="page-title mt-2">Add Catalog Item</h1>
+        <p className="page-subtitle">Publish a product for buyers to discover.</p>
       </div>
 
       {error ? (
@@ -93,10 +95,10 @@ export function CreateCatalogForm() {
         </Card>
       ) : null}
 
-      <Card className="space-y-6 p-8">
+      <Card className="premium-panel space-y-6 p-8">
         <div className="space-y-2">
           <Label>Product Name</Label>
-          <Input value={form.name} onChange={(e) => handleChange("name", e.target.value)} placeholder="Copper Wire 2.5mm" />
+          <Input className="premium-field h-11" value={form.name} onChange={(e) => handleChange("name", e.target.value)} placeholder="Copper Wire 2.5mm" />
         </div>
 
         <div className="space-y-2">
@@ -104,7 +106,7 @@ export function CreateCatalogForm() {
           <textarea
             value={form.specs}
             onChange={(e) => handleChange("specs", e.target.value)}
-            className="min-h-32 w-full rounded-lg border border-slate-200 p-3"
+            className="min-h-32 w-full rounded-lg border border-slate-300 bg-white p-3 text-sm outline-none focus:border-[#2454d6] focus:ring-3 focus:ring-[#2454d6]/20"
             placeholder="Material, dimensions, grade, finish..."
           />
         </div>
@@ -112,26 +114,27 @@ export function CreateCatalogForm() {
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label>MOQ</Label>
-            <Input type="number" value={form.moq} onChange={(e) => handleChange("moq", e.target.value)} placeholder="100" />
+            <Input className="premium-field h-11" type="number" value={form.moq} onChange={(e) => handleChange("moq", e.target.value)} placeholder="100" />
           </div>
           <div className="space-y-2">
             <Label>Lead Time (days)</Label>
-            <Input type="number" value={form.leadTime} onChange={(e) => handleChange("leadTime", e.target.value)} placeholder="7" />
+            <Input className="premium-field h-11" type="number" value={form.leadTime} onChange={(e) => handleChange("leadTime", e.target.value)} placeholder="7" />
           </div>
         </div>
 
         <div className="space-y-2">
           <Label>Geographic Supply Reach</Label>
-          <Input value={form.supplyArea} onChange={(e) => handleChange("supplyArea", e.target.value)} placeholder="Pan India / South India / Bangalore" />
+          <Input className="premium-field h-11" value={form.supplyArea} onChange={(e) => handleChange("supplyArea", e.target.value)} placeholder="Pan India / South India / Bangalore" />
         </div>
 
         <div className="flex justify-end">
-          <Button onClick={handleSubmit} disabled={saving} className="h-11 rounded-lg bg-[#2563EB] text-white">
+          <Button onClick={handleSubmit} disabled={saving} className="h-11 rounded-lg text-white">
             {saving ? "Saving..." : "Create Catalog Item"}
             <ChevronRight className="ml-2 h-4 w-4" />
           </Button>
         </div>
       </Card>
+      </div>
     </div>
   );
 }

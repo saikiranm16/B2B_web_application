@@ -18,9 +18,25 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}) {
     },
   });
 
-  const data = await res.json();
+  const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
+    if (
+      typeof window !== "undefined" &&
+      res.status === 403 &&
+      (data?.code === "TIER_LIMIT" ||
+        data?.error === "TIER_LIMIT" ||
+        String(data?.error || data?.message || "").toUpperCase().includes("TIER_LIMIT"))
+    ) {
+      window.dispatchEvent(
+        new CustomEvent("procurelink:tier-limit", {
+          detail: {
+            feature: data?.feature || "this feature",
+            tier: data?.tier,
+          },
+        })
+      );
+    }
     throw new Error(data.error || "Something went wrong");
   }
 

@@ -184,36 +184,40 @@ export function CreateRequirementForm() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin text-[#2563EB]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#2454d6]" />
       </div>
     );
   }
 
   return (
-    <div className="max-w-3xl mx-auto p-6">
+    <div className="enterprise-page">
+      <div className="mx-auto max-w-4xl space-y-6">
       {/* Progress Bar */}
-      <div className="mb-8">
-        <div className="flex justify-between mb-2">
-          <h1 className="text-2xl font-bold text-slate-900">Post Requirement</h1>
+      <div className="rounded-lg border border-slate-200 bg-white/95 p-5 shadow-sm shadow-slate-300/40">
+        <div className="mb-3 flex justify-between">
+          <div>
+            <p className="page-kicker">Buyer workflow</p>
+            <h1 className="page-title mt-2">Post Requirement</h1>
+          </div>
           <span className="text-sm font-medium text-slate-600">{Math.round(progressPercent)}%</span>
         </div>
         <div className="w-full bg-slate-200 rounded-full h-2">
           <div
-            className="bg-[#2563EB] h-2 rounded-full transition-all duration-300"
+            className="h-2 rounded-full bg-[#2454d6] transition-all duration-300"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
       </div>
 
       {error && (
-        <Card className="p-4 mb-6 border-red-200 bg-red-50">
+        <Card className="mb-6 border-red-200 bg-red-50 p-4">
           <p className="text-sm text-red-700">{error}</p>
         </Card>
       )}
 
       {/* Step 1 - Basic Info */}
       {step === 1 && (
-        <Card className="p-8 space-y-6">
+        <Card className="premium-panel space-y-6 p-8">
           <h2 className="text-xl font-semibold text-slate-900">Basic Information</h2>
 
           <div className="space-y-2">
@@ -222,7 +226,7 @@ export function CreateRequirementForm() {
               value={form.title}
               onChange={(e) => handleInputChange("title", e.target.value)}
               placeholder="e.g., Office Chairs for New Branch"
-              className="h-11 rounded-lg border-slate-200"
+              className="premium-field h-11"
             />
           </div>
 
@@ -231,7 +235,7 @@ export function CreateRequirementForm() {
             <select
               value={form.categoryId}
               onChange={(e) => handleInputChange("categoryId", e.target.value)}
-              className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              className="premium-select h-11"
             >
               <option value="">Select a category</option>
               {categories.map((parentCategory) => (
@@ -256,7 +260,7 @@ export function CreateRequirementForm() {
               value={form.description}
               onChange={(e) => handleInputChange("description", e.target.value)}
               placeholder="Describe your requirement in detail..."
-              className="w-full p-3 rounded-lg border border-slate-200 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB] resize-none"
+              className="w-full resize-none rounded-lg border border-slate-300 bg-white p-3 text-sm outline-none focus:border-[#2454d6] focus:ring-3 focus:ring-[#2454d6]/20"
               rows={5}
             />
           </div>
@@ -269,7 +273,7 @@ export function CreateRequirementForm() {
                 value={form.quantity}
                 onChange={(e) => handleInputChange("quantity", e.target.value)}
                 placeholder="Enter quantity"
-                className="h-11 rounded-lg border-slate-200"
+                className="premium-field h-11"
               />
             </div>
             <div className="space-y-2">
@@ -277,7 +281,7 @@ export function CreateRequirementForm() {
               <select
                 value={form.unit}
                 onChange={(e) => handleInputChange("unit", e.target.value)}
-                className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                className="premium-select h-11"
               >
                 {UNITS.map((u) => (
                   <option key={u} value={u}>
@@ -290,7 +294,7 @@ export function CreateRequirementForm() {
 
           <Button
             onClick={handleNext}
-            className="w-full h-11 rounded-lg bg-[#2563EB] text-white gap-2"
+            className="h-11 w-full rounded-lg text-white gap-2"
           >
             Continue to Step 2
             <ChevronRight className="h-4 w-4" />
@@ -300,7 +304,7 @@ export function CreateRequirementForm() {
 
       {/* Step 2 - Delivery & Budget */}
       {step === 2 && (
-        <Card className="p-8 space-y-6">
+        <Card className="premium-panel space-y-6 p-8">
           <h2 className="text-xl font-semibold text-slate-900">Delivery & Budget</h2>
 
           <div className="space-y-2">
@@ -309,7 +313,7 @@ export function CreateRequirementForm() {
               value={form.deliveryLocation}
               onChange={(e) => handleInputChange("deliveryLocation", e.target.value)}
               placeholder="City, State"
-              className="h-11 rounded-lg border-slate-200"
+              className="premium-field h-11"
             />
           </div>
 
@@ -320,7 +324,7 @@ export function CreateRequirementForm() {
                 type="date"
                 value={form.deliveryDeadline}
                 onChange={(e) => handleInputChange("deliveryDeadline", e.target.value)}
-                className="h-11 rounded-lg border-slate-200"
+                className="premium-field h-11"
               />
             </div>
             <div className="space-y-2">
@@ -329,7 +333,7 @@ export function CreateRequirementForm() {
                 type="datetime-local"
                 value={form.closingDatetime}
                 onChange={(e) => handleInputChange("closingDatetime", e.target.value)}
-                className="h-11 rounded-lg border-slate-200"
+                className="premium-field h-11"
               />
             </div>
           </div>
@@ -355,7 +359,7 @@ export function CreateRequirementForm() {
                   value={form.budgetMin}
                   onChange={(e) => handleInputChange("budgetMin", e.target.value)}
                   placeholder="0"
-                  className="h-11 rounded-lg border-slate-200"
+                  className="premium-field h-11"
                 />
               </div>
               <div className="space-y-2">
@@ -365,7 +369,7 @@ export function CreateRequirementForm() {
                   value={form.budgetMax}
                   onChange={(e) => handleInputChange("budgetMax", e.target.value)}
                   placeholder="0"
-                  className="h-11 rounded-lg border-slate-200"
+                  className="premium-field h-11"
                 />
               </div>
             </div>
@@ -382,7 +386,7 @@ export function CreateRequirementForm() {
             </Button>
             <Button
               onClick={handleNext}
-              className="flex-1 h-11 rounded-lg bg-[#2563EB] text-white gap-2"
+              className="flex-1 h-11 rounded-lg text-white gap-2"
             >
               Continue to Step 3
               <ChevronRight className="h-4 w-4" />
@@ -393,7 +397,7 @@ export function CreateRequirementForm() {
 
       {/* Step 3 - Bidding & Visibility */}
       {step === 3 && (
-        <Card className="p-8 space-y-6">
+        <Card className="premium-panel space-y-6 p-8">
           <h2 className="text-xl font-semibold text-slate-900">Bidding Mode & Visibility</h2>
 
           <div className="space-y-3">
@@ -405,7 +409,7 @@ export function CreateRequirementForm() {
                   onClick={() => handleInputChange("biddingMode", mode.value)}
                   className={`p-4 rounded-lg border-2 text-left transition ${
                     form.biddingMode === mode.value
-                      ? "border-[#2563EB] bg-blue-50"
+                      ? "border-[#2454d6] bg-[#eef4ff]"
                       : "border-slate-200 hover:border-slate-300"
                   }`}
                 >
@@ -421,7 +425,7 @@ export function CreateRequirementForm() {
             <select
               value={form.visibility}
               onChange={(e) => handleInputChange("visibility", e.target.value)}
-              className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              className="premium-select h-11"
             >
               {VISIBILITY_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -431,13 +435,13 @@ export function CreateRequirementForm() {
             </select>
           </div>
 
-          <div className="border-2 border-dashed border-slate-300 rounded-lg p-6 text-center">
+          <div className="rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-center">
             <p className="text-sm font-medium text-slate-700">Specification Document (Optional)</p>
             <p className="text-xs text-slate-500 mt-1">Click to upload or drag and drop</p>
             <input type="file" className="hidden" />
           </div>
 
-          <div className="bg-slate-50 p-6 rounded-lg space-y-3">
+          <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-6">
             <h3 className="font-semibold text-slate-900">Preview</h3>
             <div className="space-y-2 text-sm">
               <p><span className="text-slate-600">Title:</span> <span className="font-medium">{form.title}</span></p>
@@ -469,13 +473,14 @@ export function CreateRequirementForm() {
             <Button
               onClick={handlePublish}
               disabled={saving}
-              className="flex-1 h-11 rounded-lg bg-[#2563EB] text-white"
+              className="flex-1 h-11 rounded-lg text-white"
             >
               {saving ? "Publishing..." : "Publish Requirement"}
             </Button>
           </div>
         </Card>
       )}
+      </div>
     </div>
   );
 }

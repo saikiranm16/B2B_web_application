@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Clock, Shield } from "lucide-react";
 
+import { Logo } from "@/components/brand/logo";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -175,14 +176,17 @@ export default function VerifyOtpPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F1F5F9] px-4 py-8 flex items-center justify-center">
-      <Card className="w-full max-w-md border-slate-200 shadow-xl shadow-slate-200/70 overflow-hidden">
-        <div className="bg-[#0F172A] px-8 py-6 text-white text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-white/15">
+    <div className="flex min-h-screen items-center justify-center bg-[#f5f7fb] px-4 py-8 subtle-grid">
+      <Card className="w-full max-w-md overflow-hidden border-slate-200 shadow-xl shadow-slate-300/50">
+        <div className="glass-hero px-8 py-7 text-center text-white">
+          <div className="mb-5 flex justify-center">
+            <Logo compact markClassName="h-12 w-12" />
+          </div>
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-white/10 ring-1 ring-white/15">
             <Shield className="h-7 w-7" />
           </div>
-          <h1 className="text-2xl font-bold">Verify OTP</h1>
-          <p className="mt-2 text-sm text-blue-100">
+          <h1 className="text-2xl font-semibold">Verify OTP</h1>
+          <p className="mt-2 text-sm text-slate-300">
             Enter the 6-digit code sent to {email || "your email"}
           </p>
         </div>
@@ -206,7 +210,7 @@ export default function VerifyOtpPage() {
                     autoComplete={index === 0 ? "one-time-code" : "off"}
                     maxLength={1}
                     aria-label={`OTP digit ${index + 1}`}
-                    className="h-12 px-0 text-center text-lg font-bold border-slate-200 focus:border-[#2563EB] focus:ring-[#2563EB]"
+                    className="premium-field h-12 px-0 text-center text-lg font-bold"
                   />
                 ))}
               </div>
@@ -217,7 +221,7 @@ export default function VerifyOtpPage() {
 
             <div className="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-3">
               <div className="flex items-center gap-2 text-sm text-slate-600">
-                <Clock className="h-4 w-4 text-[#2563EB]" />
+                <Clock className="h-4 w-4 text-[#2454d6]" />
                 <span>Resend available in</span>
               </div>
               <span className="text-sm font-semibold" style={{ color: "#0F172A" }}>
@@ -241,7 +245,7 @@ export default function VerifyOtpPage() {
               type="submit"
               disabled={loading || !isOtpComplete}
               className="w-full h-11 rounded-lg font-semibold text-white"
-              style={{ backgroundColor: loading || !isOtpComplete ? "#94a3b8" : "#2563EB" }}
+              style={{ backgroundColor: loading || !isOtpComplete ? "#94a3b8" : "#2454d6" }}
             >
               {loading ? "Verifying..." : "Verify OTP"}
             </Button>
@@ -262,7 +266,7 @@ export default function VerifyOtpPage() {
               variant="outline"
               onClick={handleResendOtp}
               disabled={countdown > 0 || resendLoading || !email}
-              className="w-full h-11 rounded-lg border-2 border-slate-200 font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-11 w-full rounded-lg border-slate-300 font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {resendLoading
                 ? "Sending..."
@@ -273,7 +277,7 @@ export default function VerifyOtpPage() {
           </div>
 
           <div className="text-center">
-            <Link href={`/signup?email=${encodeURIComponent(email)}`} className="text-sm font-medium text-[#2563EB] hover:underline">
+            <Link href={`/signup?email=${encodeURIComponent(email)}`} className="text-sm font-medium text-[#2454d6] hover:underline">
               Use a different email
             </Link>
           </div>

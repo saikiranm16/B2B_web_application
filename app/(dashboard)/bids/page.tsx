@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   BadgeCheck,
   Building2,
@@ -10,6 +11,7 @@ import {
   Loader2,
   Search,
   ShieldAlert,
+  SlidersHorizontal,
   ThumbsDown,
   Trophy,
 } from "lucide-react";
@@ -32,6 +34,7 @@ type BidStatus = "SUBMITTED" | "SHORTLISTED" | "REJECTED" | "AWARDED";
 type BidRow = {
   id: string;
   requirementId: string;
+  supplierId?: string;
   requirementTitle?: string;
   supplierName: string;
   supplierEmail?: string;
@@ -49,8 +52,10 @@ type BidRow = {
 
 type ConfirmAction = {
   bid: BidRow;
-  action: "shortlist" | "reject";
+  action: "shortlist" | "reject" | "accept";
 } | null;
+
+type SortKey = "submittedAt" | "totalPrice" | "deliveryDays";
 
 type ApiRecord = Record<string, unknown>;
 
@@ -96,6 +101,7 @@ const normalizeBids = (data: unknown): BidRow[] => {
     return {
       id: asString(bid.id),
       requirementId: asString(bid.requirementId, asString(requirement.id)),
+      supplierId: asString(bid.supplierId, asString(supplier.id)),
       requirementTitle: asString(bid.requirementTitle, asString(requirement.title)),
       supplierName:
         asString(bid.supplierName) ||
@@ -118,12 +124,15 @@ const normalizeBids = (data: unknown): BidRow[] => {
 };
 
 export default function BidsPage() {
+  const pathname = usePathname();
   const [bids, setBids] = useState<BidRow[]>([]);
   const [role, setRole] = useState<"BUYER" | "SUPPLIER" | null>(null);
   const [requirementId, setRequirementId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
+  const [sortKey, setSortKey] = useState<SortKey>("submittedAt");
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
   const [selectedBid, setSelectedBid] = useState<BidRow | null>(null);
   const [confirmAction, setConfirmAction] = useState<ConfirmAction>(null);
   const [actionLoading, setActionLoading] = useState(false);
@@ -132,7 +141,9 @@ export default function BidsPage() {
     const loadBids = async () => {
       try {
         const params = new URLSearchParams(window.location.search);
-        const selectedRequirementId = params.get("requirementId") || "";
+        const pathRequirementId =
+          pathname.match(/\/requirements\/([^/]+)\/bids$/)?.[1] || "";
+        const selectedRequirementId = pathRequirementId || params.get("requirementId") || "";
         setRequirementId(selectedRequirementId);
 
         const user = await apiFetch("/api/me");
@@ -167,25 +178,35 @@ export default function BidsPage() {
     };
 
     loadBids();
-  }, []);
+  }, [pathname]);
 
   const filteredBids = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    if (!needle) return bids;
+    const rows = !needle
+      ? bids
+      : bids.filter((bid) =>
+          [bid.supplierName, bid.supplierEmail, bid.requirementTitle, bid.status]
+            .filter(Boolean)
+            .some((value) => String(value).toLowerCase().includes(needle))
+        );
 
-    return bids.filter((bid) =>
-      [bid.supplierName, bid.supplierEmail, bid.requirementTitle, bid.status]
-        .filter(Boolean)
-        .some((value) => String(value).toLowerCase().includes(needle))
-    );
-  }, [bids, query]);
+    return [...rows].sort((a, b) => {
+      const direction = sortDirection === "asc" ? 1 : -1;
+      const left =
+        sortKey === "submittedAt" ? new Date(a.submittedAt).getTime() : Number(a[sortKey]);
+      const right =
+        sortKey === "submittedAt" ? new Date(b.submittedAt).getTime() : Number(b[sortKey]);
+      return (left - right) * direction;
+    });
+  }, [bids, query, sortDirection, sortKey]);
 
   const submitAction = async () => {
     if (!confirmAction) return;
 
     setActionLoading(true);
     const { bid, action } = confirmAction;
-    const nextStatus: BidStatus = action === "shortlist" ? "SHORTLISTED" : "REJECTED";
+    const nextStatus: BidStatus =
+      action === "shortlist" ? "SHORTLISTED" : action === "accept" ? "AWARDED" : "REJECTED";
 
     try {
       const response = await fetch(`/api/bids/${bid.id}/${action}`, {
@@ -214,7 +235,7 @@ export default function BidsPage() {
 
   if (loading) {
     return (
-      <div className="p-4 sm:p-6 md:p-8">
+      <div className="enterprise-page">
         <div className="space-y-4">
           <div className="h-9 w-48 animate-pulse rounded-lg bg-slate-200" />
           <div className="h-12 animate-pulse rounded-lg bg-slate-200" />
@@ -225,14 +246,15 @@ export default function BidsPage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 md:p-8">
-      <div className="mx-auto max-w-7xl space-y-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div className="enterprise-page">
+      <div className="enterprise-container">
+        <div className="flex flex-col gap-4 rounded-lg border border-slate-200 bg-white/95 p-5 shadow-sm shadow-slate-300/40 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-slate-950 sm:text-3xl">
+            <p className="page-kicker">Commercial review</p>
+            <h1 className="page-title mt-2">
               {role === "SUPPLIER" ? "Submitted Bids" : "Buyer Bid Tray"}
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="page-subtitle">
               {requirementId
                 ? "Review supplier proposals for the selected requirement."
                 : "Track proposals, shortlist suppliers, and prepare award decisions."}
@@ -245,10 +267,38 @@ export default function BidsPage() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search bids"
-              className="h-10 pl-9"
+              className="premium-field h-10 pl-9"
             />
           </div>
         </div>
+
+        <Card className="premium-panel p-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
+              <SlidersHorizontal className="h-4 w-4 text-slate-500" />
+              Sort bids
+            </div>
+            <div className="grid gap-2 sm:flex sm:items-center">
+              <select
+                value={sortKey}
+                onChange={(event) => setSortKey(event.target.value as SortKey)}
+                className="premium-select"
+              >
+                <option value="submittedAt">Submitted at</option>
+                <option value="totalPrice">Price</option>
+                <option value="deliveryDays">Delivery days</option>
+              </select>
+              <select
+                value={sortDirection}
+                onChange={(event) => setSortDirection(event.target.value as "asc" | "desc")}
+                className="premium-select"
+              >
+                <option value="desc">High to low / newest</option>
+                <option value="asc">Low to high / oldest</option>
+              </select>
+            </div>
+          </div>
+        </Card>
 
         {error && (
           <Card className="rounded-lg border-red-200 bg-red-50 p-4 text-sm text-red-700">
@@ -256,7 +306,7 @@ export default function BidsPage() {
           </Card>
         )}
 
-        <Card className="focus-panel rounded-lg p-0">
+        <Card className="enterprise-card p-0">
           {filteredBids.length === 0 ? (
             <div className="p-8 text-center sm:p-12">
               <Trophy className="mx-auto h-10 w-10 text-slate-300" />
@@ -272,7 +322,7 @@ export default function BidsPage() {
             <>
               <div className="hidden overflow-x-auto lg:block">
                 <table className="w-full min-w-[920px] text-left text-sm">
-                  <thead className="border-b bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                  <thead className="border-b bg-slate-50 text-xs uppercase tracking-[0.14em] text-slate-500">
                     <tr>
                       <th className="px-4 py-3 font-semibold">Supplier</th>
                       <th className="px-4 py-3 font-semibold">Price</th>
@@ -284,10 +334,10 @@ export default function BidsPage() {
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {filteredBids.map((bid) => (
-                      <tr key={bid.id} className="align-top transition hover:bg-slate-50">
+                      <tr key={bid.id} className="align-top transition hover:bg-slate-50/80">
                         <td className="px-4 py-4">
                           <div className="flex items-start gap-3">
-                            <div className="rounded-lg bg-slate-100 p-2 text-slate-600">
+                            <div className="rounded-lg bg-[#eef4ff] p-2 text-[#173b8f]">
                               <Building2 className="h-4 w-4" />
                             </div>
                             <div className="min-w-0">
@@ -328,6 +378,9 @@ export default function BidsPage() {
                               <Eye className="h-4 w-4" />
                               View
                             </Button>
+                            <Button variant="outline" size="sm" asChild>
+                              <Link href={`/suppliers/catalog/${bid.supplierId || bid.id}`}>View Supplier</Link>
+                            </Button>
                             <Button
                               variant="outline"
                               size="sm"
@@ -345,6 +398,14 @@ export default function BidsPage() {
                             >
                               <ThumbsDown className="h-4 w-4" />
                               Reject
+                            </Button>
+                            <Button
+                              size="sm"
+                              disabled={bid.status === "AWARDED"}
+                              onClick={() => setConfirmAction({ bid, action: "accept" })}
+                              className="bg-teal-700 text-white hover:bg-teal-800"
+                            >
+                              Accept
                             </Button>
                           </div>
                         </td>
@@ -379,6 +440,9 @@ export default function BidsPage() {
                         <Eye className="h-4 w-4" />
                         View
                       </Button>
+                      <Button variant="outline" asChild>
+                        <Link href={`/suppliers/catalog/${bid.supplierId || bid.id}`}>Supplier</Link>
+                      </Button>
                       <Button
                         variant="outline"
                         disabled={bid.status === "SHORTLISTED"}
@@ -392,6 +456,13 @@ export default function BidsPage() {
                         onClick={() => setConfirmAction({ bid, action: "reject" })}
                       >
                         Reject
+                      </Button>
+                      <Button
+                        disabled={bid.status === "AWARDED"}
+                        onClick={() => setConfirmAction({ bid, action: "accept" })}
+                        className="bg-teal-700 text-white hover:bg-teal-800 sm:col-span-3"
+                      >
+                        Accept
                       </Button>
                     </div>
                   </div>
@@ -446,18 +517,30 @@ export default function BidsPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {confirmAction?.action === "shortlist" ? "Shortlist this supplier?" : "Reject this bid?"}
+              {confirmAction?.action === "shortlist"
+                ? "Shortlist this supplier?"
+                : confirmAction?.action === "accept"
+                  ? "Accept this bid?"
+                  : "Reject this bid?"}
             </DialogTitle>
             <DialogDescription>
-              This updates the bid row immediately and will call the matching API when the backend is connected.
+              This updates the bid row and calls the matching API.
             </DialogDescription>
           </DialogHeader>
+          {confirmAction?.action === "accept" && (
+            <div className="rounded-lg border border-teal-200 bg-teal-50 p-4 text-sm text-teal-900">
+              <p className="font-semibold">{confirmAction.bid.supplierName}</p>
+              <p className="mt-1">{confirmAction.bid.supplierEmail || "Contact email unavailable"}</p>
+              <p className="mt-3 font-medium">{formatMoney(confirmAction.bid.totalPrice)}</p>
+            </div>
+          )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmAction(null)}>
               Cancel
             </Button>
             <Button
               variant={confirmAction?.action === "reject" ? "destructive" : "default"}
+              className={confirmAction?.action === "accept" ? "bg-teal-700 text-white hover:bg-teal-800" : ""}
               onClick={submitAction}
               disabled={actionLoading}
             >

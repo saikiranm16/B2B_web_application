@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/brand/logo";
 import {
   ArrowRight,
   Building2,
@@ -45,15 +46,10 @@ const roleCards = [
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
-      <section className="border-b border-slate-200 bg-white">
+    <main className="min-h-screen bg-[#f5f7fb] text-slate-950">
+      <section className="border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-950 text-sm font-bold text-white">
-              P
-            </span>
-            <span className="text-lg font-bold">ProcureLink</span>
-          </Link>
+          <Logo href="/" />
           <div className="flex items-center gap-2">
             <Link
               href="/signin"
@@ -63,7 +59,7 @@ export default function Home() {
             </Link>
             <Link
               href="/signup"
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+              className="rounded-lg bg-[#2454d6] px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-blue-950/10 transition hover:bg-[#1f49bd]"
             >
               Get started
             </Link>
@@ -71,19 +67,18 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_440px] lg:px-8 lg:py-12">
-        <div className="flex min-h-[calc(100vh-9rem)] flex-col justify-center">
+      <section className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_460px] lg:px-8 lg:py-10">
+        <div className="flex min-h-[calc(100vh-8rem)] flex-col justify-center">
           <div className="max-w-3xl">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm">
               <CheckCircle2 className="h-4 w-4" />
-              Procurement marketplace dashboard
+              Private B2B procurement network
             </div>
-            <h1 className="text-4xl font-bold tracking-normal text-slate-950 sm:text-5xl">
-              Source, bid, and manage procurement in one simple workspace.
+            <h1 className="max-w-4xl text-4xl font-semibold tracking-normal text-slate-950 sm:text-5xl">
+              ProcureLink
             </h1>
-            <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600">
-              ProcureLink gives buyers and suppliers a direct way to post requirements,
-              list catalog items, track bids, and continue conversations after a match.
+            <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-700">
+              A focused marketplace where verified buyers publish demand, suppliers compete with clarity, and teams manage sourcing decisions from one operational desk.
             </p>
           </div>
 
@@ -94,13 +89,13 @@ export default function Home() {
                 <Link
                   key={card.title}
                   href={card.href}
-                  className="group rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg hover:shadow-slate-200/80"
+                  className="group interactive-surface rounded-lg border border-slate-200 bg-white p-5 shadow-sm shadow-slate-300/40"
                 >
                   <div className="flex items-start justify-between gap-4">
-                    <div className="rounded-lg bg-slate-100 p-3 text-slate-800 group-hover:bg-blue-50 group-hover:text-blue-700">
+                    <div className="rounded-lg bg-slate-100 p-3 text-slate-800 group-hover:bg-[#eef4ff] group-hover:text-[#173b8f]">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <ArrowRight className="mt-3 h-4 w-4 text-slate-400 transition group-hover:translate-x-1 group-hover:text-blue-600" />
+                    <ArrowRight className="mt-3 h-4 w-4 text-slate-400 transition group-hover:translate-x-1 group-hover:text-[#2454d6]" />
                   </div>
                   <h2 className="mt-5 text-lg font-bold text-slate-950">{card.title}</h2>
                   <p className="mt-2 text-sm leading-6 text-slate-600">{card.description}</p>
@@ -110,16 +105,16 @@ export default function Home() {
           </div>
         </div>
 
-        <aside className="flex items-center lg:min-h-[calc(100vh-9rem)]">
-          <div className="w-full rounded-lg border border-slate-200 bg-white shadow-xl shadow-slate-200/80">
-            <div className="border-b border-slate-200 p-5">
+        <aside className="flex items-center lg:min-h-[calc(100vh-8rem)]">
+          <div className="w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl shadow-slate-300/50">
+            <div className="glass-hero p-5 text-white">
               <div className="flex items-center gap-3">
-                <div className="rounded-lg bg-blue-50 p-3 text-blue-700">
+                <div className="rounded-lg bg-white/10 p-3 text-white ring-1 ring-white/15">
                   <FileText className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-slate-500">Today&apos;s workflow</p>
-                  <h2 className="text-xl font-bold text-slate-950">Simple usage path</h2>
+                  <p className="text-sm font-semibold text-slate-300">Today&apos;s workflow</p>
+                  <h2 className="text-xl font-semibold text-white">Sourcing command center</h2>
                 </div>
               </div>
             </div>
@@ -127,8 +122,8 @@ export default function Home() {
               {steps.map((step, index) => {
                 const Icon = step.icon;
                 return (
-                  <div key={step.title} className="flex gap-4 rounded-lg bg-slate-50 p-4">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-sm font-bold text-blue-700 ring-1 ring-slate-200">
+                  <div key={step.title} className="flex gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-sm font-bold text-[#173b8f] ring-1 ring-slate-200">
                       {index + 1}
                     </div>
                     <div className="min-w-0">

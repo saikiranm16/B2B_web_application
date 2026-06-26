@@ -3,7 +3,10 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api";
-import { Loader2 } from "lucide-react";
+import { Loader2, PackageSearch } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
 type Me = { id: string; role: string } | null;
 
@@ -72,40 +75,54 @@ export default function CatalogPage() {
   }, [fetchProducts]);
 
   return (
-    <div className="mx-auto max-w-4xl p-6">
-      <h1 className="text-2xl font-semibold mb-4">Catalog</h1>
+    <div className="enterprise-page">
+      <div className="enterprise-container">
+      <div className="rounded-lg border border-slate-200 bg-white/95 p-5 shadow-sm shadow-slate-300/40">
+        <p className="page-kicker">Supplier intelligence</p>
+        <h1 className="page-title mt-2">Catalog</h1>
+        <p className="page-subtitle">Review products, lead times, and supplier coverage.</p>
+      </div>
 
       {loading ? (
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="h-8 w-8 animate-spin text-[#2563EB]" />
+          <Loader2 className="h-8 w-8 animate-spin text-[#2454d6]" />
         </div>
       ) : (
         <div className="space-y-4">
           {products.length === 0 ? (
-            <div className="text-center text-slate-600">No products found.</div>
+            <Card className="premium-panel p-10 text-center">
+              <PackageSearch className="mx-auto h-10 w-10 text-slate-300" />
+              <p className="mt-4 font-semibold text-slate-900">No products found.</p>
+            </Card>
           ) : (
             products.map((p) => (
-              <div key={p.id} className="border rounded p-4 flex justify-between items-start">
-                <div>
-                  <Link href={`/suppliers/catalog/${p.id}`} className="text-lg font-medium hover:underline">
+              <Card key={p.id} className="interactive-surface rounded-lg border-slate-200 bg-white p-5">
+                <div className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
+                <div className="min-w-0">
+                  <Link href={`/suppliers/catalog/${p.id}`} className="text-lg font-semibold text-slate-950 hover:text-[#2454d6]">
                     {p.name}
                   </Link>
-                  <div className="text-sm text-slate-600 mt-1">{p.specs}</div>
-                  <div className="mt-2 text-xs text-slate-500">MOQ: {p.moq} - Lead time: {p.leadTime} days</div>
+                  <div className="mt-1 line-clamp-2 text-sm text-slate-600">{p.specs}</div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Badge variant="outline">MOQ {p.moq}</Badge>
+                    <Badge variant="outline">{p.leadTime} days</Badge>
+                    <Badge className="bg-[#eef4ff] text-[#173b8f]">{p.supplyArea}</Badge>
+                  </div>
                 </div>
-                <div className="text-right text-sm text-slate-600">
-                  <div>{p.supplier.companyName}</div>
+                <div className="shrink-0 text-left text-sm text-slate-600 md:text-right">
+                  <div className="font-semibold text-slate-900">{p.supplier.companyName}</div>
                   <div className="text-xs">{p.supplier.location}</div>
                 </div>
-              </div>
+                </div>
+              </Card>
             ))
           )}
 
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="text-sm text-slate-600">Total: {total}</div>
-            <div className="space-x-2 flex items-center">
+            <div className="flex items-center gap-2">
               {me?.role === "SUPPLIER" && (
-                <div className="mr-4">
+                <div className="mr-2">
                   <label className="text-sm mr-2">View:</label>
                   <select
                     value={scope}
@@ -114,33 +131,34 @@ export default function CatalogPage() {
                       setScope(s);
                       fetchProducts(1, s);
                     }}
-                    className="border px-2 py-1 rounded"
+                    className="premium-select h-9"
                   >
                     <option value="mine">My catalogs</option>
                     <option value="all">All suppliers</option>
                   </select>
                 </div>
               )}
-              <div className="space-x-2">
-              <button
-                className="px-3 py-1 border rounded"
+              <div className="flex gap-2">
+              <Button
+                variant="outline"
                 onClick={() => fetchProducts(Math.max(1, page - 1))}
                 disabled={page <= 1}
               >
                 Prev
-              </button>
-              <button
-                className="px-3 py-1 border rounded"
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => fetchProducts(page + 1)}
                 disabled={products.length === 0}
               >
                 Next
-              </button>
+              </Button>
               </div>
             </div>
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

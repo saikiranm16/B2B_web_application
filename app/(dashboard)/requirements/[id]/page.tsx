@@ -14,6 +14,7 @@ import {
   Loader2,
   MapPin,
   Send,
+  Share2,
   ShieldAlert,
   UserRound,
 } from "lucide-react";
@@ -270,9 +271,18 @@ export default function RequirementDetailPage() {
     }
   };
 
+  const shareRequirement = async () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      await navigator.share({ title: requirement?.title || "Requirement", url });
+      return;
+    }
+    await navigator.clipboard.writeText(url);
+  };
+
   if (loading) {
     return (
-      <div className="p-4 sm:p-6 md:p-8">
+      <div className="enterprise-page">
         <div className="mx-auto max-w-7xl space-y-4">
           <div className="h-9 w-28 animate-pulse rounded-lg bg-slate-200" />
           <div className="h-10 max-w-2xl animate-pulse rounded-lg bg-slate-200" />
@@ -305,14 +315,14 @@ export default function RequirementDetailPage() {
   const isClosed = countdown === "Closed";
 
   return (
-    <div className="p-4 sm:p-6 md:p-8">
-      <div className="mx-auto max-w-7xl space-y-6">
+    <div className="enterprise-page">
+      <div className="enterprise-container">
         <Button onClick={() => router.back()} variant="outline" className="gap-2">
           <ArrowLeft className="h-4 w-4" />
           Back
         </Button>
 
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex flex-col gap-4 rounded-lg border border-slate-200 bg-white/95 p-5 shadow-sm shadow-slate-300/40 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <Badge className={getBiddingColor(requirement.biddingMode)}>
@@ -323,7 +333,8 @@ export default function RequirementDetailPage() {
               </Badge>
               <Badge variant="outline">{requirement.visibility || "ALL"}</Badge>
             </div>
-            <h1 className="text-2xl font-bold leading-tight text-slate-950 sm:text-3xl">
+            <p className="page-kicker">Requirement dossier</p>
+            <h1 className="mt-2 text-2xl font-semibold leading-tight text-slate-950 sm:text-3xl">
               {requirement.title}
             </h1>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
@@ -348,8 +359,8 @@ export default function RequirementDetailPage() {
 
             {currentUser?.role === "BUYER" ? (
               <Button
-                onClick={() => router.push(`/bids?requirementId=${requirement.id}`)}
-                className="h-11 bg-[#2563EB] text-white"
+                onClick={() => router.push(`/requirements/${requirement.id}/bids`)}
+                className="h-11 text-white"
               >
                 View Bid Proposals
               </Button>
@@ -358,21 +369,26 @@ export default function RequirementDetailPage() {
                 <Button
                   onClick={() => setSheetOpen(true)}
                   disabled={Boolean(bidDisabledReason)}
-                  className="h-11 w-full bg-[#2563EB] text-white"
+                  className="h-11 w-full text-white"
                 >
                   <Send className="h-4 w-4" />
                   Submit Bid / Proposal
                 </Button>
               </div>
             )}
+
+            <Button onClick={shareRequirement} variant="outline" className="h-11 gap-2">
+              <Share2 className="h-4 w-4" />
+              Share
+            </Button>
           </div>
         </div>
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="space-y-5">
-            <Card className="focus-panel rounded-lg p-5 sm:p-6">
+            <Card className="premium-panel p-5 sm:p-6">
               <div className="flex items-start gap-3">
-                <FileText className="mt-0.5 h-5 w-5 shrink-0 text-[#2563EB]" />
+                <FileText className="mt-0.5 h-5 w-5 shrink-0 text-[#2454d6]" />
                 <div>
                   <h2 className="text-lg font-semibold text-slate-950">Requirement Details</h2>
                   <p className="mt-3 whitespace-pre-line text-sm leading-6 text-slate-700">
@@ -382,7 +398,7 @@ export default function RequirementDetailPage() {
               </div>
             </Card>
 
-            <Card className="focus-panel rounded-lg p-5 sm:p-6">
+            <Card className="premium-panel p-5 sm:p-6">
               <h2 className="text-lg font-semibold text-slate-950">Procurement Specs</h2>
               <div className="mt-5 grid gap-5 sm:grid-cols-2">
                 <DetailItem label="Category" value={requirement.category.name} />
@@ -415,7 +431,7 @@ export default function RequirementDetailPage() {
               </div>
             </Card>
 
-            <Card className="focus-panel interactive-surface rounded-lg p-5 sm:p-6">
+            <Card className="premium-panel interactive-surface p-5 sm:p-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h2 className="text-lg font-semibold text-slate-950">Spec File</h2>
@@ -446,9 +462,9 @@ export default function RequirementDetailPage() {
           </div>
 
           <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">
-            <Card className="focus-panel rounded-lg p-5">
+            <Card className="premium-panel p-5">
               <div className="flex items-start gap-3">
-                <div className="rounded-lg bg-[#1E3A5F] p-2 text-white">
+                <div className="rounded-lg bg-[#101820] p-2 text-white">
                   <Building2 className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
@@ -493,7 +509,7 @@ export default function RequirementDetailPage() {
               </div>
             </Card>
 
-            <Card className="focus-panel rounded-lg p-5">
+            <Card className="premium-panel p-5">
               <div className="flex items-center gap-3">
                 <UserRound className="h-5 w-5 text-slate-500" />
                 <h2 className="font-semibold text-slate-950">Supplier Eligibility</h2>
@@ -589,7 +605,7 @@ export default function RequirementDetailPage() {
                   <select
                     value={bidForm.paymentTerms}
                     onChange={(event) => setBidForm((prev) => ({ ...prev, paymentTerms: event.target.value }))}
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
+                    className="premium-select h-10"
                   >
                     {paymentTerms.map((term) => (
                       <option key={term} value={term}>
@@ -608,7 +624,7 @@ export default function RequirementDetailPage() {
                   value={bidForm.coveringNote}
                   onChange={(event) => setBidForm((prev) => ({ ...prev, coveringNote: event.target.value }))}
                   placeholder="Summarize your delivery plan, commercial assumptions, and support commitment."
-                  className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
+                  className="w-full resize-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#2454d6] focus:ring-3 focus:ring-[#2454d6]/20"
                 />
               </label>
 
@@ -634,7 +650,7 @@ export default function RequirementDetailPage() {
                 <Button type="button" variant="outline" onClick={() => setSheetOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={submitting || Boolean(bidDisabledReason)} className="bg-[#2563EB] text-white">
+                <Button type="submit" disabled={submitting || Boolean(bidDisabledReason)} className="text-white">
                   {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                   {submitting ? "Submitting" : "Submit Proposal"}
                 </Button>

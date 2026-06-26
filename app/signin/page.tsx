@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
 
+import { Logo } from "@/components/brand/logo";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -55,21 +56,18 @@ export default function SigninPage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
+    <main className="min-h-screen bg-[#f5f7fb] text-slate-950 subtle-grid">
       <div className="mx-auto grid min-h-screen max-w-6xl items-center gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_440px] lg:px-8">
         <section className="hidden lg:block">
-          <Link href="/" className="mb-10 flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-950 text-sm font-bold text-white">
-              P
-            </span>
-            <span className="text-xl font-bold">ProcureLink</span>
-          </Link>
+          <div className="mb-10">
+            <Logo href="/" />
+          </div>
           <div className="max-w-xl">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm">
               <ShieldCheck className="h-4 w-4" />
               Verified marketplace access
             </div>
-            <h1 className="text-4xl font-bold text-slate-950">
+            <h1 className="text-4xl font-semibold text-slate-950">
               Continue to your procurement dashboard.
             </h1>
             <p className="mt-4 text-base leading-7 text-slate-600">
@@ -80,15 +78,13 @@ export default function SigninPage() {
 
         <section>
           <div className="mb-6 flex items-center justify-center gap-3 lg:hidden">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-950 text-sm font-bold text-white">
-              P
-            </span>
-            <span className="text-xl font-bold">ProcureLink</span>
+            <Logo href="/" />
           </div>
 
-          <Card className="border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/80 sm:p-8">
+          <Card className="border-slate-200 bg-white p-6 shadow-xl shadow-slate-300/50 sm:p-8">
             <div className="mb-6">
-              <h2 className="text-2xl font-bold text-slate-950">Sign in</h2>
+              <p className="page-kicker">Secure access</p>
+              <h2 className="mt-2 text-2xl font-semibold text-slate-950">Sign in</h2>
               <p className="mt-2 text-sm leading-6 text-slate-600">
                 Use your verified account email and password.
               </p>
@@ -108,7 +104,7 @@ export default function SigninPage() {
                     placeholder="you@company.com"
                     value={form.email}
                     onChange={handleChange}
-                    className="h-11 pl-10"
+                    className="premium-field h-11 pl-10"
                     autoComplete="email"
                     required
                   />
@@ -128,7 +124,7 @@ export default function SigninPage() {
                     placeholder="Enter your password"
                     value={form.password}
                     onChange={handleChange}
-                    className="h-11 pl-10 pr-11"
+                    className="premium-field h-11 pl-10 pr-11"
                     autoComplete="current-password"
                     required
                   />

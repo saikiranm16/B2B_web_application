@@ -189,17 +189,17 @@ export default function DashboardPage() {
   const statCards: StatCard[] = useMemo(() => {
     if (role === "SUPPLIER") {
       return [
-        { label: "Products Listed", value: stats.productsListed, icon: Package, color: "bg-blue-50 text-blue-700" },
+        { label: "Products Listed", value: stats.productsListed, icon: Package, color: "bg-[#eef4ff] text-[#173b8f]" },
         { label: "Active Bids", value: stats.activeBids, icon: TrendingUp, color: "bg-slate-100 text-slate-700" },
-        { label: "Connections", value: stats.connections, icon: Users, color: "bg-blue-50 text-blue-700" },
+        { label: "Connections", value: stats.connections, icon: Users, color: "bg-emerald-50 text-emerald-700" },
         { label: "Profile Views", value: stats.profileViews, icon: Eye, color: "bg-slate-100 text-slate-700" },
       ];
     }
 
     return [
-      { label: "Requirements Posted", value: stats.requirementsCount, icon: BarChart3, color: "bg-blue-50 text-blue-700" },
+      { label: "Requirements Posted", value: stats.requirementsCount, icon: BarChart3, color: "bg-[#eef4ff] text-[#173b8f]" },
       { label: "Active Bids", value: stats.activeBids, icon: TrendingUp, color: "bg-slate-100 text-slate-700" },
-      { label: "Connections", value: stats.connections, icon: Users, color: "bg-blue-50 text-blue-700" },
+      { label: "Connections", value: stats.connections, icon: Users, color: "bg-emerald-50 text-emerald-700" },
       { label: "Profile Views", value: stats.profileViews, icon: Eye, color: "bg-slate-100 text-slate-700" },
     ];
   }, [role, stats]);
@@ -207,24 +207,26 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#2563EB]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#2454d6]" />
       </div>
     );
   }
 
   return (
-    <div className="p-4 sm:p-6 md:p-8">
-      <div className="mx-auto max-w-7xl space-y-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div className="enterprise-page">
+      <div className="enterprise-container">
+        <div className="rounded-lg border border-slate-200 bg-white/95 p-5 shadow-sm shadow-slate-300/40">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <div className="mb-3 flex flex-wrap items-center gap-2">
-              <Badge className="bg-[#2563EB] text-white">{tier}</Badge>
+              <Badge className="bg-[#101820] text-white">{tier}</Badge>
               <Badge variant="outline">{role || "USER"}</Badge>
             </div>
-            <h1 className="text-2xl font-bold text-slate-950 sm:text-3xl">
+            <p className="page-kicker">Control room</p>
+            <h1 className="page-title mt-2">
               {role === "BUYER" ? "Buyer Dashboard" : "Supplier Dashboard"}
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="page-subtitle">
               {email ? `${email} - ` : ""}
               {role === "BUYER"
                 ? "Post requirements and manage supplier bids."
@@ -234,14 +236,14 @@ export default function DashboardPage() {
 
           <div className="flex flex-col gap-2 sm:flex-row">
             {role === "BUYER" ? (
-              <Button asChild className="h-10 bg-[#2563EB] text-white">
+              <Button asChild className="h-10 text-white">
                 <Link href="/create-requirement">
                   <Plus className="h-4 w-4" />
                   Create Requirement
                 </Link>
               </Button>
             ) : (
-              <Button asChild className="h-10 bg-[#2563EB] text-white">
+              <Button asChild className="h-10 text-white">
                 <Link href="/create-catalog">
                   <Plus className="h-4 w-4" />
                   Add Catalog
@@ -255,13 +257,14 @@ export default function DashboardPage() {
               </Link>
             </Button>
           </div>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {statCards.map((stat) => {
             const Icon = stat.icon;
             return (
-              <Card key={stat.label} className="focus-panel interactive-surface rounded-lg p-5">
+              <Card key={stat.label} className="metric-card interactive-surface p-5">
                 <div className="flex items-start gap-4">
                   <div className={`rounded-lg p-2 ${stat.color}`}>
                     <Icon className="h-5 w-5" />
@@ -277,7 +280,7 @@ export default function DashboardPage() {
                     )}
                     <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-slate-100">
                       <div
-                        className="h-full rounded-full bg-[#2563EB] transition-all duration-500"
+                        className="h-full rounded-full bg-[#2454d6] transition-all duration-500"
                         style={{ width: `${Math.min(100, Math.max(8, stat.value * 12))}%` }}
                       />
                     </div>
@@ -289,12 +292,12 @@ export default function DashboardPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <Card className="focus-panel rounded-lg p-5">
-            <h2 className="text-lg font-semibold text-slate-950">Quick Actions</h2>
+          <Card className="premium-panel">
+            <h2 className="text-base font-semibold text-slate-950">Quick Actions</h2>
             <div className="mt-4 space-y-3">
               <Link
                 href={role === "BUYER" ? "/create-requirement" : "/create-catalog"}
-                className="interactive-surface flex items-center justify-between rounded-lg border border-slate-200 bg-white p-3"
+                className="interactive-surface flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 p-3"
               >
                 <div>
                   <p className="font-medium text-slate-950">
@@ -308,7 +311,7 @@ export default function DashboardPage() {
               </Link>
               <Link
                 href="/requirements"
-                className="interactive-surface flex items-center justify-between rounded-lg border border-slate-200 bg-white p-3"
+                className="interactive-surface flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 p-3"
               >
                 <div>
                   <p className="font-medium text-slate-950">
@@ -321,22 +324,22 @@ export default function DashboardPage() {
             </div>
           </Card>
 
-          <Card className="focus-panel rounded-lg p-5">
-            <h2 className="text-lg font-semibold text-slate-950">Recent Activity</h2>
+          <Card className="premium-panel">
+            <h2 className="text-base font-semibold text-slate-950">Recent Activity</h2>
             <div className="mt-4 rounded-lg bg-slate-50 p-4 text-sm leading-6 text-slate-600">
               Activity feed is ready for backend events. Requirement, bid, and message updates will appear here.
             </div>
           </Card>
 
-          <Card className="interactive-surface rounded-lg border-blue-200 bg-[#F1F5F9] p-5">
+          <Card className="interactive-surface rounded-lg border-slate-800 bg-[#101820] p-5 text-white">
             <div className="flex items-start gap-3">
-              <Sparkles className="mt-1 h-5 w-5 text-blue-700" />
+              <Sparkles className="mt-1 h-5 w-5 text-[#b88a35]" />
               <div>
-                <h2 className="text-lg font-semibold text-blue-950">Upgrade Prompt</h2>
-                <p className="mt-2 text-sm leading-6 text-blue-800">
+                <h2 className="text-base font-semibold text-white">Upgrade Prompt</h2>
+                <p className="mt-2 text-sm leading-6 text-slate-300">
                   Growth tools unlock richer analytics, more comparisons, and higher usage limits.
                 </p>
-                <Button asChild className="mt-4 bg-[#2563EB] text-white">
+                <Button asChild className="mt-4 bg-white text-slate-950 hover:bg-slate-100">
                   <Link href="/upgrade">Compare plans</Link>
                 </Button>
               </div>
@@ -373,7 +376,7 @@ export default function DashboardPage() {
             <Button variant="outline" onClick={() => setUpgradeOpen(false)}>
               Later
             </Button>
-            <Button asChild className="bg-[#2563EB] text-white">
+            <Button asChild className="text-white">
               <Link href="/upgrade">View comparison</Link>
             </Button>
           </DialogFooter>

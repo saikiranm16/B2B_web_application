@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Logo } from "@/components/brand/logo";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Menu, LogOut, LayoutDashboard, FileText, MessageSquare, User } from "lucide-react";
 
@@ -51,14 +52,16 @@ export function TopBar() {
 
   return (
     <>
-      <div className="hidden md:flex items-center justify-between h-16 border-b border-slate-200 bg-white px-6 shadow-sm shadow-slate-200/60">
-        <div />
+      <div className="hidden h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-6 shadow-sm shadow-slate-300/40 backdrop-blur md:flex">
+        <div>
+          <p className="page-kicker">Procurement workspace</p>
+        </div>
         <div className="flex items-center gap-4">
           <div className="text-right">
             <p className="text-sm font-medium text-slate-900">{user?.email || "User"}</p>
-            <div className="flex items-center gap-2 mt-1">
-              <Badge className="bg-[#2563EB] text-white text-xs">{user?.tier || "FREE"}</Badge>
-              <Badge variant="secondary" className="text-xs">{user?.role || "USER"}</Badge>
+            <div className="mt-1 flex items-center justify-end gap-2">
+              <Badge className="bg-[#101820] text-white text-xs">{user?.tier || "FREE"}</Badge>
+              <Badge variant="outline" className="text-xs">{user?.role || "USER"}</Badge>
             </div>
           </div>
           <Button
@@ -72,13 +75,11 @@ export function TopBar() {
         </div>
       </div>
 
-      <div className="md:hidden flex items-center justify-between h-16 border-b border-slate-200 bg-white px-4 shadow-sm shadow-slate-200/60">
+      <div className="flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 shadow-sm shadow-slate-300/40 md:hidden">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-9 h-9 rounded-lg bg-[#0F172A] flex items-center justify-center shrink-0">
-            <span className="text-white font-bold text-sm">P</span>
-          </div>
+          <Logo compact markClassName="h-9 w-9" />
           <div className="min-w-0">
-            <p className="text-base font-semibold text-[#0F172A] truncate">ProcureLink</p>
+            <p className="truncate text-base font-semibold text-[#101820]">ProcureLink</p>
             <p className="text-[11px] text-slate-500 truncate">{user?.email || "User"}</p>
           </div>
         </div>
@@ -88,7 +89,7 @@ export function TopBar() {
             <Button
               variant="ghost"
               size="icon"
-              className="shrink-0 rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              className="shrink-0 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
             >
               <Menu className="h-6 w-6" />
             </Button>
@@ -96,14 +97,16 @@ export function TopBar() {
           <SheetContent side="right" className="w-[290px] sm:w-[320px]">
             <div className="mb-6">
               <p className="text-xs uppercase tracking-[0.25em] text-slate-500">Navigation</p>
-              <h2 className="mt-2 text-2xl font-bold text-[#0F172A]">ProcureLink</h2>
+              <div className="mt-3">
+                <Logo href="/dashboard" />
+              </div>
             </div>
 
-            <div className="mb-6 rounded-2xl bg-slate-50 border border-slate-200 p-4">
+            <div className="mb-6 rounded-lg border border-slate-200 bg-slate-50 p-4">
               <p className="text-sm font-medium text-slate-900 truncate">{user?.email || "User"}</p>
               <div className="flex items-center gap-2 mt-3 flex-wrap">
-                <Badge className="bg-[#2563EB] text-white text-xs">{user?.tier || "FREE"}</Badge>
-                <Badge variant="secondary" className="text-xs">{user?.role || "USER"}</Badge>
+                <Badge className="bg-[#101820] text-white text-xs">{user?.tier || "FREE"}</Badge>
+                <Badge variant="outline" className="text-xs">{user?.role || "USER"}</Badge>
               </div>
             </div>
 
@@ -116,7 +119,7 @@ export function TopBar() {
                   <Link key={item.href} href={item.href}>
                     <Button
                       variant={isActive ? "default" : "ghost"}
-                      className="w-full justify-start gap-3 rounded-xl h-11"
+                      className="h-11 w-full justify-start gap-3 rounded-lg"
                     >
                       <Icon className="h-4 w-4" />
                       {item.label}
@@ -126,7 +129,7 @@ export function TopBar() {
               })}
 
               <Link href="/suppliers/catalog">
-                <Button variant="ghost" className="w-full justify-start gap-3 rounded-xl h-11">
+                <Button variant="ghost" className="h-11 w-full justify-start gap-3 rounded-lg">
                   <FileText className="h-4 w-4" />
                   {user?.role === "SUPPLIER" ? "View My Catalog" : "View Catalogs"}
                 </Button>
@@ -135,7 +138,7 @@ export function TopBar() {
               <div className="pt-3 mt-3 border-t border-slate-200">
                 <Button
                   variant="ghost"
-                  className="w-full justify-start gap-3 rounded-xl h-11 text-red-600 hover:text-red-700 hover:bg-red-50"
+                  className="h-11 w-full justify-start gap-3 rounded-lg text-red-600 hover:bg-red-50 hover:text-red-700"
                   onClick={handleLogout}
                 >
                   <LogOut className="h-4 w-4" />

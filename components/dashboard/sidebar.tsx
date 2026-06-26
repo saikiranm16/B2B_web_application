@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, FileText, MessageSquare, User, LogOut } from "lucide-react";
+import { Logo } from "@/components/brand/logo";
+import { LayoutDashboard, FileText, MessageSquare, User, LogOut, LibraryBig } from "lucide-react";
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/api";
 
@@ -47,15 +48,19 @@ export function Sidebar() {
   const items = role === "BUYER" ? buyerNavItems : supplierNavItems;
 
   const NavContent = () => (
-    <nav className="space-y-2">
+    <nav className="space-y-1.5">
       {items.map((item) => {
         const Icon = item.icon;
         const isActive = pathname === item.href;
         return (
           <Link key={item.href} href={item.href}>
             <Button
-              variant={isActive ? "default" : "ghost"}
-              className="w-full justify-start gap-2 rounded-lg"
+              variant="ghost"
+              className={`h-10 w-full justify-start gap-3 rounded-lg px-3 ${
+                isActive
+                  ? "bg-[#eef4ff] text-[#173b8f] shadow-none ring-1 ring-blue-100 hover:bg-[#eef4ff]"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+              }`}
             >
               <Icon className="h-4 w-4" />
               {item.label}
@@ -68,22 +73,27 @@ export function Sidebar() {
       <Link href="/suppliers/catalog">
         <Button
           variant="ghost"
-          className="w-full justify-start gap-2 rounded-lg"
+          className="h-10 w-full justify-start gap-3 rounded-lg px-3 text-slate-600 hover:bg-slate-100 hover:text-slate-950"
         >
-          <FileText className="h-4 w-4" />
+          <LibraryBig className="h-4 w-4" />
           {role === "SUPPLIER" ? "View My Catalog" : "View Catalogs"}
         </Button>
       </Link>
 
-      <div className="pt-4 border-t border-slate-200 mt-4">
-        <div className="px-3 py-2 text-xs font-semibold text-slate-600 uppercase tracking-wider">
-          {role === "BUYER" ? "Buyer" : "Supplier"}
+      <div className="mt-5 border-t border-slate-200 pt-5">
+        <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-500">
+            Workspace
+          </p>
+          <p className="mt-1 text-sm font-semibold text-slate-900">
+            {loading ? "Loading" : role === "BUYER" ? "Buyer desk" : "Supplier desk"}
+          </p>
         </div>
       </div>
 
       <Button
         variant="ghost"
-        className="w-full justify-start gap-2 rounded-lg text-red-600 hover:text-red-700"
+        className="mt-3 h-10 w-full justify-start gap-3 rounded-lg px-3 text-red-600 hover:bg-red-50 hover:text-red-700"
         onClick={() => {
           localStorage.removeItem("token");
           window.location.href = "/signin";
@@ -97,14 +107,9 @@ export function Sidebar() {
 
   return (
     <>
-      <aside className="hidden md:flex flex-col w-64 border-r border-slate-200 bg-white px-4 py-6 shadow-sm shadow-slate-200/60">
-        <div className="mb-8">
-          <Link href="/dashboard" className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0F172A] text-sm font-bold text-white">
-              P
-            </div>
-            <h1 className="text-xl font-bold text-[#0F172A]">ProcureLink</h1>
-          </Link>
+      <aside className="hidden w-72 flex-col border-r border-slate-200 bg-white/95 px-4 py-5 shadow-sm shadow-slate-300/40 md:flex">
+        <div className="mb-7 px-2">
+          <Logo href="/dashboard" />
         </div>
         <NavContent />
       </aside>

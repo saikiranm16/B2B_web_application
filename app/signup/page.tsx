@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Building2, Eye, EyeOff, Factory, Lock, Mail } from "lucide-react";
 
+import { Logo } from "@/components/brand/logo";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -100,22 +101,19 @@ export default function SignupPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
+    <main className="min-h-screen bg-[#f5f7fb] text-slate-950 subtle-grid">
       <div className="mx-auto grid min-h-screen max-w-6xl items-center gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[420px_1fr] lg:px-8">
         <section className="hidden lg:block">
-          <Link href="/" className="mb-10 flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-950 text-sm font-bold text-white">
-              P
-            </span>
-            <span className="text-xl font-bold">ProcureLink</span>
-          </Link>
-          <h1 className="text-4xl font-bold text-slate-950">Start with the right workspace.</h1>
+          <div className="mb-10">
+            <Logo href="/" />
+          </div>
+          <h1 className="text-4xl font-semibold text-slate-950">Start with the right workspace.</h1>
           <p className="mt-4 text-base leading-7 text-slate-600">
             Choose your role, verify your email, then complete the buyer or supplier profile fields in the dashboard.
           </p>
           <div className="mt-8 space-y-3">
             {["Email OTP verification", "Role-based dashboard", "Guided profile setup"].map((item) => (
-              <div key={item} className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700">
+              <div key={item} className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm shadow-slate-300/30">
                 {item}
               </div>
             ))}
@@ -124,15 +122,13 @@ export default function SignupPage() {
 
         <section>
           <div className="mb-6 flex items-center justify-center gap-3 lg:hidden">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-950 text-sm font-bold text-white">
-              P
-            </span>
-            <span className="text-xl font-bold">ProcureLink</span>
+            <Logo href="/" />
           </div>
 
-          <Card className="border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/80 sm:p-8">
+          <Card className="border-slate-200 bg-white p-6 shadow-xl shadow-slate-300/50 sm:p-8">
             <div className="mb-6">
-              <h2 className="text-2xl font-bold text-slate-950">Create account</h2>
+              <p className="page-kicker">Verified onboarding</p>
+              <h2 className="mt-2 text-2xl font-semibold text-slate-950">Create account</h2>
               <p className="mt-2 text-sm leading-6 text-slate-600">
                 Verification is required before dashboard access.
               </p>
@@ -152,7 +148,7 @@ export default function SignupPage() {
                         onClick={() => setForm({ ...form, role: option.value })}
                         className={`rounded-lg border p-4 text-left transition ${
                           active
-                            ? "border-blue-500 bg-blue-50 text-blue-800"
+                            ? "border-[#2454d6] bg-[#eef4ff] text-[#173b8f] shadow-sm"
                             : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
                         }`}
                       >
@@ -174,7 +170,7 @@ export default function SignupPage() {
                   name="entityType"
                   value={form.entityType}
                   onChange={handleChange}
-                  className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-3 focus:ring-blue-600/30"
+                  className="premium-select h-11"
                 >
                   <option value="INDIVIDUAL">Individual</option>
                   <option value="SMALL_BUSINESS">Small business</option>
@@ -195,7 +191,7 @@ export default function SignupPage() {
                     placeholder="you@company.com"
                     value={form.email}
                     onChange={handleChange}
-                    className="h-11 pl-10"
+                    className="premium-field h-11 pl-10"
                     autoComplete="email"
                     required
                   />
@@ -216,7 +212,7 @@ export default function SignupPage() {
                       placeholder="Create password"
                       value={form.password}
                       onChange={handleChange}
-                      className="h-11 pl-10 pr-11"
+                      className="premium-field h-11 pl-10 pr-11"
                       autoComplete="new-password"
                       required
                     />
@@ -244,7 +240,7 @@ export default function SignupPage() {
                       placeholder="Repeat password"
                       value={form.confirmPassword}
                       onChange={handleChange}
-                      className="h-11 pl-10 pr-11"
+                      className="premium-field h-11 pl-10 pr-11"
                       autoComplete="new-password"
                       required
                     />

@@ -265,7 +265,7 @@ export default function MessagesPage() {
 
   if (loading) {
     return (
-      <div className="p-4 sm:p-6 md:p-8">
+      <div className="enterprise-page">
         <div className="grid h-[calc(100vh-8rem)] gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
           <div className="animate-pulse rounded-xl bg-slate-200" />
           <div className="animate-pulse rounded-xl bg-slate-200" />
@@ -275,11 +275,12 @@ export default function MessagesPage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 md:p-8">
-      <div className="mx-auto max-w-7xl space-y-5">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-950 sm:text-3xl">Messages</h1>
-          <p className="mt-1 text-sm text-slate-600">
+    <div className="enterprise-page">
+      <div className="enterprise-container">
+        <div className="rounded-lg border border-slate-200 bg-white/95 p-5 shadow-sm shadow-slate-300/40">
+          <p className="page-kicker">Relationship desk</p>
+          <h1 className="page-title mt-2">Messages</h1>
+          <p className="page-subtitle">
             Manage buyer and supplier conversations from one focused inbox.
           </p>
         </div>
@@ -297,7 +298,7 @@ export default function MessagesPage() {
         )}
 
         <div className="grid min-h-[calc(100vh-12rem)] gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
-          <Card className="focus-panel rounded-lg p-0">
+          <Card className="enterprise-card p-0">
             <div className="border-b border-slate-100 p-4">
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -305,7 +306,7 @@ export default function MessagesPage() {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Search conversations"
-                  className="h-10 pl-9"
+                  className="premium-field h-10 pl-9"
                 />
               </div>
             </div>
@@ -326,14 +327,14 @@ export default function MessagesPage() {
                     type="button"
                     onClick={() => openThread(thread)}
                     className={`w-full border-b border-slate-100 p-4 text-left transition hover:bg-slate-50 ${
-                      selectedId === thread.id ? "bg-blue-50 ring-1 ring-inset ring-blue-100" : "bg-white"
+                      selectedId === thread.id ? "bg-[#eef4ff] ring-1 ring-inset ring-blue-100" : "bg-white"
                     }`}
                   >
                     <div className="flex items-start gap-3">
                       <div className="relative rounded-lg bg-slate-100 p-2 text-slate-600">
                         <MessageSquare className="h-5 w-5" />
                         {thread.unreadCount > 0 && (
-                          <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-[#2563EB]" />
+                          <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-[#2454d6]" />
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
@@ -361,7 +362,7 @@ export default function MessagesPage() {
             </div>
           </Card>
 
-          <Card className="focus-panel rounded-lg p-0">
+          <Card className="enterprise-card p-0">
             {!selectedThread ? (
               <div className="flex min-h-[420px] items-center justify-center p-8 text-center">
                 <div>
@@ -417,7 +418,7 @@ export default function MessagesPage() {
                           <div
                             className={`max-w-[82%] rounded-lg px-4 py-3 text-sm shadow-sm sm:max-w-[68%] ${
                               isMine
-                                ? "bg-[#2563EB] text-white"
+                                ? "bg-[#2454d6] text-white"
                                 : "border border-slate-200 bg-white text-slate-800"
                             }`}
                           >
@@ -453,12 +454,12 @@ export default function MessagesPage() {
                           ? "Contact shield is active"
                           : "Write a message"
                       }
-                      className="h-11"
+                      className="premium-field h-11"
                     />
                     <Button
                       type="submit"
                       disabled={selectedThread.contactBlocked || sending || !message.trim()}
-                      className="h-11 bg-[#2563EB] text-white"
+                      className="h-11 text-white"
                     >
                       {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                       Send

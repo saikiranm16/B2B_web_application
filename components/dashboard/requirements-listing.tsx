@@ -44,8 +44,8 @@ type Filters = {
 };
 
 const BIDDING_MODE_COLORS: Record<string, string> = {
-  SEALED: "bg-purple-100 text-purple-800",
-  OPEN: "bg-blue-100 text-blue-800",
+  SEALED: "bg-slate-100 text-slate-800",
+  OPEN: "bg-[#eef4ff] text-[#173b8f]",
   DIRECT: "bg-amber-100 text-amber-800"
 };
 
@@ -146,11 +146,13 @@ export function RequirementsListing() {
   };
 
   return (
-    <div className="p-6 md:p-8 max-w-7xl mx-auto">
-      <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+    <div className="enterprise-page">
+      <div className="enterprise-container">
+      <div className="mb-2 flex flex-col gap-4 rounded-lg border border-slate-200 bg-white/95 p-5 shadow-sm shadow-slate-300/40 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">Procurement Feed</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="page-kicker">Marketplace</p>
+          <h1 className="page-title mt-2">Procurement Feed</h1>
+          <p className="page-subtitle">
             {role === "SUPPLIER"
               ? "Browse requirements and manage your catalog"
               : "Browse live procurement opportunities"}
@@ -159,7 +161,7 @@ export function RequirementsListing() {
 
         <div className="flex flex-wrap gap-3">
           {role === "BUYER" && (
-            <Button asChild className="h-11 rounded-lg bg-[#2563EB] text-white">
+            <Button asChild className="h-11 rounded-lg text-white">
               <Link href="/create-requirement" className="flex items-center gap-2">
                 <Plus className="h-4 w-4" />
                 Add Requirement
@@ -168,7 +170,7 @@ export function RequirementsListing() {
           )}
 
           {role === "SUPPLIER" && (
-            <Button asChild className="h-11 rounded-lg bg-[#2563EB] text-white">
+            <Button asChild className="h-11 rounded-lg text-white">
               <Link href="/create-catalog" className="flex items-center gap-2">
                 <Plus className="h-4 w-4" />
                 Add Catalog
@@ -178,11 +180,14 @@ export function RequirementsListing() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
         {/* Filters Sidebar */}
         <div className="lg:col-span-1">
-          <Card className="p-6 space-y-6">
-            <h2 className="text-lg font-semibold text-slate-900">Filters</h2>
+          <Card className="premium-panel sticky top-6 space-y-6">
+            <div>
+              <p className="page-kicker">Refine</p>
+              <h2 className="mt-2 text-base font-semibold text-slate-900">Filters</h2>
+            </div>
 
             {/* Category Filter */}
             <div className="space-y-2">
@@ -190,7 +195,7 @@ export function RequirementsListing() {
               <select
                 value={filters.categoryId}
                 onChange={(e) => handleFilterChange("categoryId", e.target.value)}
-                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                className="premium-select"
               >
                 <option value="">All Categories</option>
                 {categories.map((parentCategory) => (
@@ -216,7 +221,7 @@ export function RequirementsListing() {
                 placeholder="City or state"
                 value={filters.location}
                 onChange={(e) => handleFilterChange("location", e.target.value)}
-                className="h-10 rounded-lg border-slate-200"
+                className="premium-field h-10"
               />
             </div>
 
@@ -258,11 +263,11 @@ export function RequirementsListing() {
                 type="date"
                 value={filters.closingBefore}
                 onChange={(e) => handleFilterChange("closingBefore", e.target.value)}
-                className="h-10 rounded-lg border-slate-200"
+                className="premium-field h-10"
               />
             </div>
 
-            <Button onClick={handleApplyFilters} className="w-full h-10 rounded-lg bg-[#2563EB] text-white">
+            <Button onClick={handleApplyFilters} className="h-10 w-full rounded-lg text-white">
               Apply Filters
             </Button>
           </Card>
@@ -271,25 +276,25 @@ export function RequirementsListing() {
         {/* Requirements Grid */}
         <div className="lg:col-span-3">
           {requirements.length === 0 && !loading ? (
-            <Card className="p-12 text-center">
-              <p className="text-slate-600 mb-4">No requirements found</p>
+            <Card className="premium-panel p-12 text-center">
+              <p className="mb-4 font-semibold text-slate-900">No requirements found</p>
               <p className="text-sm text-slate-500">Try adjusting your filters or check back later</p>
             </Card>
           ) : (
             <div className="space-y-4">
               {requirements.map((req) => (
                 <a key={req.id} href={`/requirements/${req.id}`}>
-                  <Card className="p-6 hover:shadow-lg transition-shadow cursor-pointer">
+                  <Card className="interactive-surface cursor-pointer rounded-lg border-slate-200 bg-white p-5">
                     <div className="space-y-3">
                       <div className="flex items-start justify-between">
-                        <div>
-                          <h3 className="text-lg font-semibold text-slate-900">{req.title}</h3>
+                        <div className="min-w-0">
+                          <h3 className="text-lg font-semibold text-slate-950">{req.title}</h3>
                           <p className="text-sm text-slate-600 mt-1 line-clamp-2">{req.description}</p>
                         </div>
-                        <Badge className="bg-[#2563EB] text-white">{req.category.name}</Badge>
+                        <Badge className="ml-3 shrink-0 bg-[#101820] text-white">{req.category.name}</Badge>
                       </div>
 
-                      <div className="flex items-center gap-6 text-sm text-slate-600">
+                      <div className="grid gap-3 text-sm text-slate-600 md:grid-cols-3">
                         <div className="flex items-center gap-2">
                           <span className="font-medium">{req.quantity}</span>
                           <span>{req.unit}</span>
@@ -309,7 +314,7 @@ export function RequirementsListing() {
                         )}
                       </div>
 
-                      <div className="flex items-center justify-between pt-3 border-t border-slate-200">
+                      <div className="flex items-center justify-between border-t border-slate-200 pt-3">
                         <div className="flex items-center gap-2">
                           <Badge className={BIDDING_MODE_COLORS[req.biddingMode] || ""}>{req.biddingMode}</Badge>
                           {req.buyer.isVerified && (
@@ -343,6 +348,7 @@ export function RequirementsListing() {
             </div>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

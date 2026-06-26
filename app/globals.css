@@ -6,41 +6,44 @@
 
 :root {
   --font-inter: "Inter";
-  --brand: #0f172a;
-  --brand-blue: #2563eb;
-  --text-secondary: #64748b;
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --brand: #101820;
+  --brand-blue: #2454d6;
+  --brand-ink: #17202a;
+  --brand-gold: #b88a35;
+  --brand-teal: #0f766e;
+  --text-secondary: #667085;
+  --background: #f5f7fb;
+  --foreground: #121926;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #121926;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #2563eb;
+  --popover-foreground: #121926;
+  --primary: #2454d6;
   --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f8fafc;
-  --muted-foreground: #64748b;
-  --accent: #f1f5f9;
-  --accent-foreground: #0f172a;
+  --secondary: #eef2f7;
+  --secondary-foreground: #121926;
+  --muted: #f5f7fb;
+  --muted-foreground: #667085;
+  --accent: #eef4ff;
+  --accent-foreground: #173b8f;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #2563eb;
-  --chart-1: #2563eb;
-  --chart-2: #64748b;
-  --chart-3: #94a3b8;
-  --chart-4: #cbd5e1;
-  --chart-5: #0f172a;
+  --border: #d8dee9;
+  --input: #d8dee9;
+  --ring: #2454d6;
+  --chart-1: #2454d6;
+  --chart-2: #0f766e;
+  --chart-3: #b88a35;
+  --chart-4: #667085;
+  --chart-5: #101820;
   --radius: 0.5rem;
   --sidebar: #ffffff;
-  --sidebar-foreground: #0f172a;
-  --sidebar-primary: #2563eb;
+  --sidebar-foreground: #121926;
+  --sidebar-primary: #2454d6;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eff6ff;
-  --sidebar-accent-foreground: #2563eb;
-  --sidebar-border: #e2e8f0;
-  --sidebar-ring: #2563eb;
+  --sidebar-accent: #eef4ff;
+  --sidebar-accent-foreground: #173b8f;
+  --sidebar-border: #d8dee9;
+  --sidebar-ring: #2454d6;
 }
 
 @theme inline {
@@ -93,7 +96,10 @@ html {
 }
 
 body {
-  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 42%, #f1f5f9 100%);
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgb(36 84 214 / 8%), transparent 34rem),
+    linear-gradient(180deg, #f7f9fc 0%, #eef2f7 100%);
   font-family: var(--font-inter), "Segoe UI", Arial, Helvetica, sans-serif;
   letter-spacing: 0;
 }
@@ -103,11 +109,69 @@ body {
 }
 
 .interactive-surface {
-  @apply transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-200/70;
+  @apply transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-lg hover:shadow-slate-300/40;
 }
 
 .focus-panel {
-  @apply border-slate-200 bg-white/95 shadow-sm shadow-slate-200/70 backdrop-blur;
+  @apply border-slate-200 bg-white/95 shadow-sm shadow-slate-300/50 backdrop-blur;
+}
+
+.enterprise-page {
+  @apply p-4 sm:p-6 md:p-8;
+}
+
+.enterprise-container {
+  @apply mx-auto max-w-7xl space-y-6;
+}
+
+.page-kicker {
+  @apply text-xs font-semibold uppercase tracking-[0.22em] text-slate-500;
+}
+
+.page-title {
+  @apply text-2xl font-semibold tracking-normal text-slate-950 sm:text-3xl;
+}
+
+.page-subtitle {
+  @apply mt-1 max-w-3xl text-sm leading-6 text-slate-600;
+}
+
+.enterprise-card {
+  @apply rounded-lg border border-slate-200 bg-white/95 shadow-sm shadow-slate-300/40;
+}
+
+.metric-card {
+  @apply rounded-lg border border-slate-200 bg-white p-5 shadow-sm shadow-slate-300/40;
+}
+
+.premium-panel {
+  @apply rounded-lg border border-slate-200 bg-white p-5 shadow-sm shadow-slate-300/40;
+}
+
+.premium-field {
+  @apply rounded-lg border-slate-300 bg-white shadow-xs focus:border-blue-700 focus:ring-blue-700/20;
+}
+
+.premium-select {
+  @apply h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none transition focus:border-blue-700 focus:ring-3 focus:ring-blue-700/20;
+}
+
+.glass-hero {
+  background:
+    linear-gradient(135deg, rgb(16 24 32 / 95%), rgb(23 32 42 / 94%)),
+    linear-gradient(90deg, rgb(184 138 53 / 20%), transparent);
+}
+
+.logo-mark {
+  background:
+    linear-gradient(135deg, #101820 0%, #1f2a37 54%, #2454d6 100%);
+}
+
+.subtle-grid {
+  background-image:
+    linear-gradient(rgb(16 24 32 / 5%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(16 24 32 / 5%) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
 .dark {
